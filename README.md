@@ -50,6 +50,13 @@ In the Cloudflare dashboard, add the printed `KV_KEY` to the `PROFILE_ACCESS` na
 | Privacy | [`privacy/index.html`](./privacy/index.html) |
 | Imprint | [`imprint/index.html`](./imprint/index.html) |
 | Documentation | [`docs/index.html`](./docs/index.html) |
+| Redeem (not indexed) | [`redeem/index.html`](./redeem/index.html) |
+
+### Redeem links
+
+`https://alexgaming.is-a.dev/redeem?code=AGD-SP7837a` opens the redeem page, which reads the `code` query parameter, validates its format (3–64 characters, no spaces or `/`) and looks the code up in Firestore (`codes/<code>`, loaded on demand from [`assets/js/redeem-firebase.js`](./assets/js/redeem-firebase.js)). Matching, active and unexpired codes are shown with a copy button and their localized title and description.
+
+Each document in the `codes` collection uses the exact code as its ID and has: `active` (boolean, required), `title` and `description` (each either a string or a map `{de, en}`) and optionally `expiresAt` (timestamp). Firestore security rules allow single-document reads only; listing and writes are denied. The code is never saved to local storage or added to internal navigation links, the page is `noindex` and sends no referrer, and it is intentionally not listed in the sitemap.
 
 ## Run locally
 
@@ -96,6 +103,8 @@ The canonical primary domain is `https://alexgaming.is-a.dev/`; the provisional 
 ├── imprint/
 │   └── index.html
 ├── privacy/
+│   └── index.html
+├── redeem/
 │   └── index.html
 ├── CNAME
 ├── index.html

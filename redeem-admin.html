@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Codes verwalten | alexgamingdev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000;
+      --surface: #171e19;
+      --surface-light: #202923;
+      --text: #f0f2ec;
+      --muted: #a0aaa1;
+      --quiet: #707b72;
+      --accent: #00ffff;
+      --accent-dark: #062525;
+      --danger: #ff8a8a;
+      --line: rgba(229, 237, 226, 0.14);
+      --mono: "DM Mono", "Courier New", monospace;
+      --sans: "Manrope", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 15px/1.55 var(--sans);
+    }
+    h1, h2, p { margin: 0; }
+    button, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 0 16px;
+      border: 1px solid var(--line); border-radius: 4px;
+      background: transparent; cursor: pointer; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #001414; }
+    .btn-primary:hover { background: #7dffff; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover { border-color: var(--danger); }
+
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], textarea {
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      border: 1px solid var(--line); border-radius: 4px; background: var(--surface-light);
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    input[readonly] { color: var(--muted); border-style: dashed; }
+    input::placeholder, textarea::placeholder { color: var(--quiet); }
+    .mono { font-family: var(--mono); }
+    .field { margin-bottom: 16px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent); }
+
+    /* Login */
+    #login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-box { width: 100%; max-width: 380px; padding: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .login-box h1 { margin-bottom: 6px; font-size: 24px; letter-spacing: -0.01em; }
+    .login-box > p { margin-bottom: 22px; color: var(--muted); }
+    .login-box .btn { width: 100%; }
+
+    /* App */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 24px; border-bottom: 1px solid var(--line);
+    }
+    .topbar h1 { font-size: 20px; letter-spacing: -0.01em; }
+    .who { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 24px; padding: 24px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 16px; } .topbar { padding: 14px 16px; } }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .toolbar input { flex: 1 1 200px; }
+    .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .row {
+      display: grid; grid-template-columns: minmax(110px, 170px) 84px 1fr auto; align-items: center; gap: 14px;
+      width: 100%; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--line);
+      background: transparent; text-align: left; cursor: pointer;
+    }
+    .row:hover { background: var(--surface); }
+    .row[aria-current="true"] { background: var(--accent-dark); box-shadow: inset 3px 0 0 var(--accent); }
+    .row .code { font-family: var(--mono); font-weight: 500; overflow-wrap: anywhere; }
+    .row .title { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .expiry { color: var(--quiet); font-size: 13px; white-space: nowrap; }
+    .chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 12px; text-align: center; }
+    .chip.on { border-color: var(--accent); color: var(--accent); }
+    .chip.expired { border-color: var(--danger); color: var(--danger); }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr auto; } .row .title { grid-column: 1 / -1; order: 3; } .row .expiry { display: none; } }
+    .empty { padding: 28px 10px; color: var(--muted); }
+
+    .editor { padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); position: sticky; top: 16px; }
+    @media (max-width: 900px) { .editor { position: static; } }
+    .editor h2 { margin-bottom: 18px; font-size: 18px; }
+    .generate { display: grid; grid-template-columns: 90px 70px auto; gap: 8px; align-items: end; margin-top: 8px; }
+    .generate label { margin-bottom: 4px; font-size: 12px; }
+    .check { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .check label { margin: 0; color: var(--text); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .actions .spacer { flex: 1; }
+    .hint { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 12px; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+
+  <p class="status" id="boot" role="status" style="padding:24px">Wird geladen …</p>
+
+  <main id="login" hidden>
+    <form class="login-box" id="login-form">
+      <h1>Codes verwalten</h1>
+      <p>Melde dich mit deinem Firebase-Konto an.</p>
+      <div class="field"><label for="login-email">E-Mail</label><input id="login-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="login-password">Passwort</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" type="submit" id="login-submit">Anmelden</button>
+      <p class="status" id="login-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <h1>Codes verwalten</h1>
+      <div class="who">
+        <span id="who-email"></span>
+        <button class="btn" type="button" id="logout">Abmelden</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section aria-label="Alle Codes">
+        <div class="toolbar">
+          <input id="search" type="text" placeholder="Codes durchsuchen" aria-label="Codes durchsuchen">
+          <button class="btn" type="button" id="refresh">Aktualisieren</button>
+          <button class="btn btn-primary" type="button" id="new">Neuer Code</button>
+        </div>
+        <ul class="list" id="list"></ul>
+        <p class="empty" id="list-state" role="status" aria-live="polite">Codes werden geladen …</p>
+      </section>
+
+      <form class="editor" id="editor" autocomplete="off">
+        <h2 id="editor-title">Neuer Code</h2>
+
+        <div class="field">
+          <label for="f-code">Code</label>
+          <input id="f-code" class="mono" type="text" maxlength="64" spellcheck="false" autocapitalize="none" placeholder="z. B. AGD-SP7837a" required>
+          <div class="generate" id="generate">
+            <div><label for="gen-prefix">Präfix</label><input id="gen-prefix" class="mono" type="text" value="AGD-" maxlength="16"></div>
+            <div><label for="gen-length">Länge</label><input id="gen-length" type="number" value="8" min="4" max="40"></div>
+            <button class="btn" type="button" id="generate-btn">Zufälligen Code erzeugen</button>
+          </div>
+        </div>
+
+        <div class="check"><input id="f-active" type="checkbox" checked><label for="f-active">Aktiv (auf der Website einlösbar)</label></div>
+
+        <div class="field-row">
+          <div class="field"><label for="f-title-de">Titel (Deutsch)</label><input id="f-title-de" type="text" placeholder="20 % Rabatt"></div>
+          <div class="field"><label for="f-title-en">Titel (Englisch)</label><input id="f-title-en" type="text" placeholder="20% off"></div>
+        </div>
+        <div class="field"><label for="f-desc-de">Beschreibung (Deutsch)</label><textarea id="f-desc-de" placeholder="Was macht der Code?"></textarea></div>
+        <div class="field"><label for="f-desc-en">Beschreibung (Englisch)</label><textarea id="f-desc-en" placeholder="What does the code do?"></textarea></div>
+        <div class="field"><label for="f-expires">Gültig bis (optional, einschließlich)</label><input id="f-expires" type="date"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" id="save">Code speichern</button>
+          <button class="btn" type="button" id="copy-link" hidden>Link kopieren</button>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" id="delete" hidden>Code löschen</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="hint">Dein Benutzer-ID für die Firestore-Regeln: <span class="mono" id="uid"></span></p>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, Timestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-b0Qo_Gh9kGCAESkF-OeuQ6TKXEm9ATY",
+      authDomain: "redeem-alexgaming-dev.firebaseapp.com",
+      projectId: "redeem-alexgaming-dev",
+      storageBucket: "redeem-alexgaming-dev.firebasestorage.app",
+      messagingSenderId: "864938925084",
+      appId: "1:864938925084:web:836ebba5c19cb641ba13d9"
+    };
+    const REDEEM_BASE = "https://alexgaming.is-a.dev/redeem?code=";
+
+    // Automatische Anmeldung: Zugangsdaten deines Firebase-Benutzers hier eintragen.
+    // Diese Datei bleibt nur auf deinem PC. Gib sie nicht weiter und lade sie nirgends hoch.
+    // Leer lassen, um stattdessen die Anmeldemaske zu nutzen.
+    const ADMIN_EMAIL = "";
+    const ADMIN_PASSWORD = "";
+    const AUTO_LOGIN = Boolean(ADMIN_EMAIL && ADMIN_PASSWORD);
+    let autoLoginTried = false;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = selector => document.querySelector(selector);
+
+    let entries = [];      // [{ id, data }]
+    let editingId = null;  // null = new code
+
+    /* ---------- helpers ---------- */
+    function validCode(code) {
+      return /^[^\s/]{3,64}$/.test(code) && code !== "." && code !== ".." && !/^__.*__$/.test(code);
+    }
+    function say(message, kind = "") {
+      const el = $("#status");
+      el.textContent = message;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+    function pick(value) {
+      if (typeof value === "string") return value;
+      if (value && typeof value === "object") return value.de || value.en || "";
+      return "";
+    }
+    function toMap(de, en) {
+      const map = {};
+      if (de.trim()) map.de = de.trim();
+      if (en.trim()) map.en = en.trim();
+      return Object.keys(map).length ? map : null;
+    }
+    function dateToInput(date) {
+      const p = n => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+    }
+    function formatDate(date) {
+      return date.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+    function expiryOf(data) {
+      return data.expiresAt && typeof data.expiresAt.toDate === "function" ? data.expiresAt.toDate() : null;
+    }
+    function randomCode(prefix, length) {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; // no look-alikes (0/O, 1/l/I)
+      const limit = 256 - (256 % alphabet.length);
+      let out = "";
+      while (out.length < length) {
+        const bytes = crypto.getRandomValues(new Uint8Array(length * 2));
+        for (const b of bytes) {
+          if (b < limit && out.length < length) out += alphabet[b % alphabet.length];
+        }
+      }
+      return prefix + out;
+    }
+
+    /* ---------- login ---------- */
+    const authErrors = {
+      "auth/invalid-credential": "E-Mail oder Passwort stimmt nicht.",
+      "auth/invalid-email": "Diese E-Mail-Adresse ist ungültig.",
+      "auth/user-disabled": "Dieses Konto ist deaktiviert.",
+      "auth/too-many-requests": "Zu viele Versuche. Warte kurz und probiere es erneut.",
+      "auth/network-request-failed": "Keine Verbindung zu Firebase. Prüfe dein Internet.",
+      "auth/operation-not-allowed": "Anmeldung per E-Mail ist in Firebase noch nicht aktiviert (Authentication → Sign-in method)."
+    };
+    $("#login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const status = $("#login-status");
+      const button = $("#login-submit");
+      status.textContent = "";
+      status.className = "status";
+      button.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, $("#login-email").value.trim(), $("#login-password").value);
+        $("#login-password").value = "";
+      } catch (error) {
+        status.textContent = authErrors[error.code] || `Anmeldung fehlgeschlagen (${error.code || error.message}).`;
+        status.className = "status error";
+      } finally {
+        button.disabled = false;
+      }
+    });
+    $("#logout").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async user => {
+      $("#app").hidden = !user;
+      if (user) {
+        $("#boot").hidden = true;
+        $("#login").hidden = true;
+        $("#who-email").textContent = user.email || "";
+        $("#uid").textContent = user.uid;
+        $("#logout").hidden = AUTO_LOGIN;
+        resetEditor();
+        loadCodes();
+        return;
+      }
+      entries = [];
+      $("#list").replaceChildren();
+      if (AUTO_LOGIN && !autoLoginTried) {
+        autoLoginTried = true;
+        $("#boot").hidden = false;
+        $("#boot").textContent = "Anmeldung läuft …";
+        try {
+          await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+          return; // onAuthStateChanged fires again with the signed-in user
+        } catch (error) {
+          $("#login-status").textContent = "Automatische Anmeldung fehlgeschlagen: " + (authErrors[error.code] || error.code || error.message);
+          $("#login-status").className = "status error";
+        }
+      }
+      $("#boot").hidden = true;
+      $("#login").hidden = false;
+    });
+
+    /* ---------- list ---------- */
+    async function loadCodes() {
+      const state = $("#list-state");
+      state.hidden = false;
+      state.textContent = "Codes werden geladen …";
+      try {
+        const snapshot = await getDocs(collection(db, "codes"));
+        entries = snapshot.docs.map(d => ({ id: d.id, data: d.data() })).sort((a, b) => a.id.localeCompare(b.id));
+        renderList();
+      } catch (error) {
+        $("#list").replaceChildren();
+        state.hidden = false;
+        state.textContent = error.code === "permission-denied"
+          ? "Keine Berechtigung. Trage deine Benutzer-ID (rechts unten) in die Firestore-Regeln ein."
+          : `Codes konnten nicht geladen werden (${error.code || error.message}).`;
+      }
+    }
+
+    function renderList() {
+      const query = $("#search").value.trim().toLowerCase();
+      const list = $("#list");
+      const state = $("#list-state");
+      const visible = entries.filter(({ id, data }) =>
+        !query || id.toLowerCase().includes(query) || pick(data.title).toLowerCase().includes(query) || pick(data.description).toLowerCase().includes(query));
+      list.replaceChildren();
+      for (const { id, data } of visible) {
+        const expiry = expiryOf(data);
+        const expired = Boolean(expiry) && expiry.getTime() < Date.now();
+        const item = document.createElement("li");
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "row";
+        if (id === editingId) row.setAttribute("aria-current", "true");
+
+        const code = document.createElement("span");
+        code.className = "code";
+        code.textContent = id;
+        const chip = document.createElement("span");
+        chip.className = "chip" + (expired ? " expired" : data.active === true ? " on" : "");
+        chip.textContent = expired ? "abgelaufen" : data.active === true ? "aktiv" : "inaktiv";
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = pick(data.title) || pick(data.description) || "–";
+        const until = document.createElement("span");
+        until.className = "expiry";
+        until.textContent = expiry ? "bis " + formatDate(expiry) : "";
+
+        row.append(code, chip, title, until);
+        row.addEventListener("click", () => editEntry(id));
+        item.append(row);
+        list.append(item);
+      }
+      state.hidden = visible.length > 0;
+      if (!visible.length) state.textContent = entries.length ? "Kein Code passt zur Suche." : "Noch keine Codes. Lege rechts den ersten an.";
+    }
+    $("#search").addEventListener("input", renderList);
+    $("#refresh").addEventListener("click", loadCodes);
+
+    /* ---------- editor ---------- */
+    function fillEditor(id, data) {
+      editingId = id;
+      const isNew = id === null;
+      $("#editor-title").textContent = isNew ? "Neuer Code" : "Code bearbeiten";
+      $("#f-code").value = id || "";
+      $("#f-code").readOnly = !isNew;
+      $("#generate").hidden = !isNew;
+      $("#f-active").checked = isNew ? true : data.active === true;
+      const split = value => typeof value === "string" ? [value, value] : [value?.de || "", value?.en || ""];
+      [$("#f-title-de").value, $("#f-title-en").value] = split(data?.title);
+      [$("#f-desc-de").value, $("#f-desc-en").value] = split(data?.description);
+      const expiry = data ? expiryOf(data) : null;
+      $("#f-expires").value = expiry ? dateToInput(expiry) : "";
+      $("#delete").hidden = isNew;
+      $("#copy-link").hidden = isNew;
+      $("#save").textContent = isNew ? "Code anlegen" : "Änderungen speichern";
+      say("");
+      renderList();
+    }
+    function resetEditor() { fillEditor(null, null); }
+    function editEntry(id) {
+      const entry = entries.find(e => e.id === id);
+      if (entry) fillEditor(entry.id, entry.data);
+    }
+    $("#new").addEventListener("click", () => { resetEditor(); $("#f-code").focus(); });
+
+    $("#generate-btn").addEventListener("click", () => {
+      const length = Math.min(40, Math.max(4, parseInt($("#gen-length").value, 10) || 8));
+      let code;
+      do { code = randomCode($("#gen-prefix").value.trim(), length); } while (entries.some(e => e.id === code));
+      $("#f-code").value = code;
+      say("");
+    });
+
+    $("#copy-link").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(REDEEM_BASE + encodeURIComponent(editingId));
+        say("Link kopiert.", "ok");
+      } catch {
+        say("Kopieren nicht möglich. Link: " + REDEEM_BASE + encodeURIComponent(editingId), "error");
+      }
+    });
+
+    $("#editor").addEventListener("submit", async event => {
+      event.preventDefault();
+      const code = $("#f-code").value.trim();
+      if (!validCode(code)) return say("Ungültiger Code: 3 bis 64 Zeichen, keine Leerzeichen und keine Schrägstriche.", "error");
+
+      const title = toMap($("#f-title-de").value, $("#f-title-en").value);
+      const description = toMap($("#f-desc-de").value, $("#f-desc-en").value);
+      const expiresValue = $("#f-expires").value;
+      let expiresAt = null;
+      if (expiresValue) {
+        const [y, m, d] = expiresValue.split("-").map(Number);
+        expiresAt = Timestamp.fromDate(new Date(y, m - 1, d, 23, 59, 59));
+      }
+      const active = $("#f-active").checked;
+      const save = $("#save");
+      save.disabled = true;
+      say("Wird gespeichert …");
+      try {
+        const ref = doc(db, "codes", code);
+        if (editingId === null) {
+          if ((await getDoc(ref)).exists()) {
+            say("Diesen Code gibt es schon. Wähle ihn links in der Liste aus, um ihn zu bearbeiten.", "error");
+            return;
+          }
+          const data = { active };
+          if (title) data.title = title;
+          if (description) data.description = description;
+          if (expiresAt) data.expiresAt = expiresAt;
+          await setDoc(ref, data);
+        } else {
+          await updateDoc(ref, {
+            active,
+            title: title || deleteField(),
+            description: description || deleteField(),
+            expiresAt: expiresAt || deleteField()
+          });
+        }
+        await loadCodes();
+        editEntry(code);
+        say("Gespeichert.", "ok");
+      } catch (error) {
+        say(error.code === "permission-denied"
+          ? "Keine Berechtigung zum Schreiben. Prüfe die Firestore-Regeln und deine Benutzer-ID."
+          : `Speichern fehlgeschlagen (${error.code || error.message}).`, "error");
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    $("#delete").addEventListener("click", async () => {
+      if (editingId === null || !confirm(`Code „${editingId}“ wirklich löschen?`)) return;
+      try {
+        await deleteDoc(doc(db, "codes", editingId));
+        await loadCodes();
+        resetEditor();
+        say("Code gelöscht.", "ok");
+      } catch (error) {
+        say(`Löschen fehlgeschlagen (${error.code || error.message}).`, "error");
+      }
+    });
+  </script>
+</body>
+</html>

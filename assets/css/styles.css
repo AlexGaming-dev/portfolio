@@ -1745,3 +1745,57 @@ body.a11y-mode .profile-link span {
     transition-duration: 0.01ms !important;
   }
 }
+
+.redeem-status {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.redeem-status.is-error {
+  color: #ff8a8a;
+}
+
+.redeem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 680px;
+  margin-bottom: 8px;
+  gap: 14px;
+}
+
+.redeem-actions[hidden] {
+  display: none;
+}
+
+.redeem-code {
+  display: block;
+  padding: 14px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: #080b09;
+  color: var(--accent);
+  font: 500 20px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.redeem-form {
+  margin-top: 28px;
+}
+
+.redeem-details {
+  max-width: 680px;
+  margin-top: 20px;
+}
+
+.redeem-details[hidden],
+.redeem-details [hidden] {
+  display: none;
+}
+
+.redeem-details h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}

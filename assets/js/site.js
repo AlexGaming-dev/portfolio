@@ -8,6 +8,7 @@
     if (savedState) {
       const savedParams = new URLSearchParams(savedState);
       savedParams.delete("probe");
+      savedParams.delete("code");
       obsoleteFormatParams.forEach(key => savedParams.delete(key));
       savedParams.forEach((value, key) => {
         if (!params.has(key)) params.set(key, value);
@@ -16,9 +17,12 @@
   } catch (error) {
     console.warn("Could not restore saved URL preferences.", error);
   }
+  const redeemCode = params.get("code");
   params.delete("probe");
+  params.delete("code");
   obsoleteFormatParams.forEach(key => params.delete(key));
   currentUrl.search = params.toString();
+  if (redeemCode !== null) currentUrl.searchParams.set("code", redeemCode);
   if (currentUrl.href !== window.location.href) window.history.replaceState({}, "", currentUrl);
   try {
     localStorage.setItem(stateStorageKey, params.toString());
@@ -26,8 +30,14 @@
     console.warn("Could not save URL preferences.", error);
   }
   const page = document.body.dataset.page || "home";
+  const stateParams = search => {
+    const result = new URLSearchParams(search);
+    result.delete("code");
+    return result;
+  };
   const main = document.querySelector("main");
   const iconSpriteUrl = new URL("../icons.svg", document.currentScript.src).href;
+  const redeemModuleUrl = new URL("redeem-firebase.js", document.currentScript.src).href;
   const contactVerificationConfig = window.ALEXGAMING_CONTACT_VERIFICATION;
   const language = params.get("lang") === "de" ? "de" : "en";
   const iconSvg = name => `<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="${iconSpriteUrl}#${name}"></use></svg>`;
@@ -48,7 +58,7 @@
       accessibilityLabel: "Barrierefreiheit umschalten",
       accessibility: "Barrierefrei",
       footer: "© 2026 alexgamingdev",
-      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite"},
+      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite", redeem: "Startseite"},
       footerDocs: "Dokumentation",
       contactVerification: {
         prompt: "Bestätige kurz, dass du ein Mensch bist, um die Kontaktdaten lesbar anzuzeigen.",
@@ -93,7 +103,30 @@
           title: "Dokumentation | Alexander Dennhoven | alexgamingdev",
           description: "Ein Wegweiser durch das Portfolio von alexgamingdev: Seiten, Barrierefreiheit, Spracheinstellungen, Datenschutz und ein verstecktes Arcade-Easter-Egg.",
           keywords: "alexgamingdev Portfolio Dokumentation, Website Wegweiser, Barrierefreiheit, Sprache, Easter Egg"
+        },
+        redeem: {
+          title: "Code einlösen | Alexander Dennhoven | alexgamingdev",
+          description: "Löse einen Code von alexgamingdev ein.",
+          keywords: "Code einlösen, alexgamingdev"
         }
+      },
+      redeemContent: {
+        eyebrow: "EINLÖSEN",
+        title: "Löse deinen<br><span style=\"color:var(--accent)\">Code ein.</span>",
+        intro: "Öffne einen Einlöse-Link oder gib deinen Code manuell ein.",
+        heading: "Dein Code",
+        empty: "Es wurde noch kein Code gefunden. Gib unten deinen Code ein.",
+        checking: "Code wird geprüft …",
+        found: "Code gültig:",
+        notFound: "Dieser Code wurde nicht gefunden oder ist nicht mehr gültig.",
+        error: "Der Code konnte gerade nicht geprüft werden. Bitte versuche es später erneut.",
+        validUntil: "Gültig bis",
+        invalid: "Dieser Code ist ungültig. Erlaubt sind 3 bis 64 Zeichen ohne Leerzeichen und Schrägstriche.",
+        inputLabel: "Code eingeben",
+        submit: "Code prüfen",
+        copy: "Code kopieren",
+        copied: "Kopiert!",
+        copyFailed: "Kopieren nicht möglich"
       },
       homeContent: {
         role: '<span class="status-dot"></span> Softwareentwickler <span class="eyebrow-divider">/</span> Content Creator',
@@ -252,7 +285,7 @@
       accessibilityLabel: "Toggle accessibility mode",
       accessibility: "Accessibility",
       footer: "© 2026 alexgamingdev",
-      footerLinks: {home: "About", about: "Channels", channels: "Contact", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home"},
+      footerLinks: {home: "About", about: "Channels", channels: "Contact", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home", redeem: "Home"},
       footerDocs: "Documentation",
       contactVerification: {
         prompt: "Complete a quick human check to view readable contact details.",
@@ -297,7 +330,30 @@
           title: "Website guide | Alexander Dennhoven | alexgamingdev",
           description: "A friendly guide to the alexgamingdev portfolio: its pages, accessibility, language settings, privacy, and a hidden arcade Easter egg.",
           keywords: "alexgamingdev portfolio documentation, website guide, accessibility, language, Easter egg"
+        },
+        redeem: {
+          title: "Redeem a code | Alexander Dennhoven | alexgamingdev",
+          description: "Redeem a code from alexgamingdev.",
+          keywords: "redeem, code, alexgamingdev"
         }
+      },
+      redeemContent: {
+        eyebrow: "REDEEM",
+        title: "Redeem<br><span style=\"color:var(--accent)\">your code.</span>",
+        intro: "Open a redeem link or enter your code manually.",
+        heading: "Your code",
+        empty: "No code found yet. Enter your code below.",
+        checking: "Checking code …",
+        found: "Valid code:",
+        notFound: "This code was not found or is no longer valid.",
+        error: "The code could not be checked right now. Please try again later.",
+        validUntil: "Valid until",
+        invalid: "This code is not valid. Use 3 to 64 characters without spaces or slashes.",
+        inputLabel: "Enter a code",
+        submit: "Check code",
+        copy: "Copy code",
+        copied: "Copied!",
+        copyFailed: "Could not copy"
       },
       homeContent: {
         role: '<span class="status-dot"></span> Software Developer <span class="eyebrow-divider">/</span> Content Creator',
@@ -830,6 +886,89 @@
     setText("[data-imprint-privacy]", copy.privacyText, true);
   }
 
+  function applyRedeemLanguage(copy) {
+    setText(".subpage-hero .eyebrow", copy.eyebrow);
+    setText(".subpage-hero h1", copy.title, true);
+    setText(".subpage-hero > p:last-child", copy.intro);
+    setText("[data-redeem-heading]", copy.heading);
+    setText("[data-redeem-form-label]", copy.inputLabel);
+    setText("[data-redeem-submit]", copy.submit);
+    setText("[data-redeem-copy]", copy.copy);
+
+    const status = document.querySelector("[data-redeem-status]");
+    const result = document.querySelector("[data-redeem-result]");
+    const details = document.querySelector("[data-redeem-details]");
+    const output = document.querySelector("[data-redeem-code]");
+    const input = document.querySelector("#redeem-input");
+    const copyButton = document.querySelector("[data-redeem-copy]");
+    const trimmed = (redeemCode || "").trim();
+    const valid = /^[^\s/]{3,64}$/.test(trimmed) && trimmed !== "." && trimmed !== ".." && !/^__.*__$/.test(trimmed);
+
+    const localized = value => {
+      if (typeof value === "string") return value;
+      if (value && typeof value === "object") return value[language] || value.en || value.de || "";
+      return "";
+    };
+    const setStatus = (message, isError = false) => {
+      status.textContent = message;
+      status.classList.toggle("is-error", isError);
+    };
+
+    result.hidden = true;
+    details.hidden = true;
+    if (!trimmed) {
+      setStatus(copy.empty);
+    } else if (!valid) {
+      setStatus(copy.invalid, true);
+      input.value = trimmed.slice(0, 64);
+    } else {
+      input.value = trimmed;
+      setStatus(copy.checking);
+      import(redeemModuleUrl)
+        .then(module => module.lookupCode(trimmed))
+        .catch(error => {
+          console.error("Could not load the redeem service.", error);
+          return { status: "error" };
+        })
+        .then(outcome => {
+          if (outcome.status === "found") {
+            setStatus(copy.found);
+            output.textContent = trimmed;
+            result.hidden = false;
+            const data = outcome.data || {};
+            const title = localized(data.title);
+            const description = localized(data.description);
+            const expiry = document.querySelector("[data-redeem-expiry]");
+            setText("[data-redeem-title]", title);
+            setText("[data-redeem-description]", description);
+            document.querySelector("[data-redeem-title]").hidden = !title;
+            document.querySelector("[data-redeem-description]").hidden = !description;
+            const expiresAt = data.expiresAt && typeof data.expiresAt.toDate === "function" ? data.expiresAt.toDate() : null;
+            expiry.hidden = !expiresAt;
+            if (expiresAt) expiry.textContent = `${copy.validUntil} ${expiresAt.toLocaleDateString(language === "de" ? "de-DE" : "en-US", {dateStyle: "long"})}`;
+            details.hidden = !(title || description || expiresAt);
+          } else if (outcome.status === "notfound") {
+            setStatus(copy.notFound, true);
+          } else {
+            setStatus(copy.error, true);
+          }
+        });
+    }
+
+    if (copyButton.dataset.bound) return;
+    copyButton.dataset.bound = "true";
+    copyButton.addEventListener("click", async () => {
+      let label = copy.copied;
+      try {
+        await navigator.clipboard.writeText(output.textContent);
+      } catch (error) {
+        label = copy.copyFailed;
+      }
+      copyButton.textContent = label;
+      window.setTimeout(() => { copyButton.textContent = copy.copy; }, 2000);
+    });
+  }
+
   function applyLanguage() {
     const copy = translations[language];
     applyCommonLanguage(copy);
@@ -890,6 +1029,7 @@
     if (page === "contact") applyContactLanguage(copy.contactContent);
     if (page === "privacy") applyPrivacyLanguage(copy.privacyContent);
     if (page === "imprint") applyImprintLanguage(copy.imprintContent);
+    if (page === "redeem") applyRedeemLanguage(copy.redeemContent);
     if (page === "docs") {
       document.querySelectorAll("[data-doc-language]").forEach(section => {
         section.hidden = section.dataset.docLanguage !== language;
@@ -913,7 +1053,7 @@
       if (enabled) updated.searchParams.set("a11y", "true");
       else updated.searchParams.delete("a11y");
       window.history.replaceState({}, "", updated);
-      params = new URLSearchParams(updated.search);
+      params = stateParams(updated.search);
       try {
         localStorage.setItem(stateStorageKey, params.toString());
       } catch (error) {
@@ -943,7 +1083,7 @@
     if (enabled) updated.searchParams.set("easter", "arcade");
     else updated.searchParams.delete("easter");
     window.history.replaceState({}, "", updated);
-    params = new URLSearchParams(updated.search);
+    params = stateParams(updated.search);
     try {
       localStorage.setItem(stateStorageKey, params.toString());
     } catch (error) {
