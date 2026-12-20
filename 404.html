@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // /profile/<name> is a virtual address: GitHub Pages answers it with this page, which forwards to the profile viewer.
+      (function () {
+        var match = window.location.pathname.match(/^\/profile\/([^\/]+)\/?$/);
+        if (!match) return;
+        var handle;
+        try { handle = decodeURIComponent(match[1]); } catch (error) { return; }
+        window.location.replace("/profile/?u=" + encodeURIComponent(handle) + (window.location.search ? "&" + window.location.search.slice(1) : ""));
+      })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <meta name="author" content="Alexander Dennhoven">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="The page you are looking for does not exist.">
+    <meta name="keywords" content="404, not found, alexgamingdev">
+    <meta property="og:title" content="Page not found | Alexander Dennhoven | alexgamingdev">
+    <meta property="og:description" content="The page you are looking for does not exist.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://alexgaming.is-a.dev/404.html">
+    <meta property="og:site_name" content="alexgamingdev">
+    <meta property="og:image" content="https://alexgamingdev.github.io/icons/favicon.png">
+    <meta property="og:image:alt" content="alexgamingdev logo">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="de_DE">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Page not found | Alexander Dennhoven | alexgamingdev">
+    <meta name="twitter:description" content="The page you are looking for does not exist.">
+    <link rel="canonical" href="https://alexgaming.is-a.dev/404.html">
+    <link rel="alternate" hreflang="de" href="https://alexgaming.is-a.dev/404.html?lang=de">
+    <link rel="alternate" hreflang="en" href="https://alexgaming.is-a.dev/404.html">
+    <link rel="alternate" hreflang="x-default" href="https://alexgaming.is-a.dev/404.html">
+    <link rel="icon" type="image/png" href="https://alexgamingdev.github.io/icons/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="https://alexgamingdev.github.io/icons/favicon.png">
+    <link rel="apple-touch-icon" href="https://alexgamingdev.github.io/icons/favicon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/assets/css/styles.css">
+    <title>Page not found | Alexander Dennhoven | alexgamingdev</title>
+  </head>
+  <body data-page="notfound">
+    <button class="skip-link" type="button">Skip to content</button>
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="alexgamingdev – Home"><img class="brand-logo" draggable="false" src="https://alexgamingdev.github.io/icons/favicon.png" alt=""><span class="brand-name">alexgamingdev</span></a><nav class="main-nav" aria-label="Main navigation"><a href="/about/">About</a><a href="/channels/">Channels</a><a class="nav-cta" href="/contact/">Contact <svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a><div class="language-switch" aria-label="Choose language"><a href="?lang=de" hreflang="de" lang="de">DE</a><a href="?lang=en" hreflang="en" lang="en">EN</a></div><button class="a11y-toggle" type="button" aria-pressed="false" aria-label="Toggle accessibility mode">Accessibility</button></nav></div></header>
+    <main id="main" tabindex="-1">
+      <section class="section-shell subpage-hero"><p class="eyebrow">404</p><h1>Page not<br><span style="color:var(--accent)">found.</span></h1><p>Nothing lives at this address.</p></section>
+      <section class="section-shell content-panel" aria-labelledby="nf-title">
+        <h2 id="nf-title" class="visually-hidden">404</h2>
+        <p data-notfound-text>The page you are looking for does not exist or has moved.</p>
+        <p><a class="button button-primary" href="/" data-notfound-home>Back to home</a></p>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="section-shell footer-inner"><a class="brand footer-brand" href="/"><img class="brand-logo" draggable="false" src="https://alexgamingdev.github.io/icons/favicon.png" alt=""><span class="brand-name">alexgamingdev</span></a><p>© 2026 alexgamingdev. All rights reserved. alexgamingdev™ and the stylized monogram logo with the curved ribbon are the intellectual property of Alexander Dennhoven.</p><a class="footer-privacy" href="/privacy/">Privacy</a><a class="footer-imprint" href="/imprint/">Imprint</a><a class="footer-docs" href="/docs/">Documentation</a><a class="back-to-top" href="/">Home <svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a></div></footer>
+    <script src="/assets/js/smoke-bg.js" defer></script>
+    <script src="/assets/js/contact-verification-config.js" defer></script>
+    <script src="/assets/js/site.js" defer></script>
+
+  </body>
+</html>

@@ -1,6 +1,8 @@
 (() => {
   const stateStorageKey = "alexgamingdev:url-state";
   const obsoleteFormatParams = ["format", "type", "output"];
+  // One-off values (redeem codes, profile handles, e-mail action links) stay in the address bar but are never stored or passed on.
+  const transientParams = ["code", "u", "mode", "oobCode", "continueUrl", "apiKey", "logo"];
   const currentUrl = new URL(window.location.href);
   let params = new URLSearchParams(currentUrl.search);
   try {
@@ -8,7 +10,7 @@
     if (savedState) {
       const savedParams = new URLSearchParams(savedState);
       savedParams.delete("probe");
-      savedParams.delete("code");
+      transientParams.forEach(key => savedParams.delete(key));
       obsoleteFormatParams.forEach(key => savedParams.delete(key));
       savedParams.forEach((value, key) => {
         if (!params.has(key)) params.set(key, value);
@@ -17,12 +19,12 @@
   } catch (error) {
     console.warn("Could not restore saved URL preferences.", error);
   }
-  const redeemCode = params.get("code");
+  const transientValues = transientParams.map(key => [key, params.get(key)]).filter(([, value]) => value !== null);
   params.delete("probe");
-  params.delete("code");
+  transientParams.forEach(key => params.delete(key));
   obsoleteFormatParams.forEach(key => params.delete(key));
   currentUrl.search = params.toString();
-  if (redeemCode !== null) currentUrl.searchParams.set("code", redeemCode);
+  transientValues.forEach(([key, value]) => currentUrl.searchParams.set(key, value));
   if (currentUrl.href !== window.location.href) window.history.replaceState({}, "", currentUrl);
   try {
     localStorage.setItem(stateStorageKey, params.toString());
@@ -32,12 +34,11 @@
   const page = document.body.dataset.page || "home";
   const stateParams = search => {
     const result = new URLSearchParams(search);
-    result.delete("code");
+    transientParams.forEach(key => result.delete(key));
     return result;
   };
   const main = document.querySelector("main");
   const iconSpriteUrl = new URL("../icons.svg", document.currentScript.src).href;
-  const redeemModuleUrl = new URL("redeem-firebase.js", document.currentScript.src).href;
   const contactVerificationConfig = window.ALEXGAMING_CONTACT_VERIFICATION;
   const language = params.get("lang") === "de" ? "de" : "en";
   const iconSvg = name => `<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="${iconSpriteUrl}#${name}"></use></svg>`;
@@ -57,8 +58,8 @@
       languageLabel: "Sprache auswählen",
       accessibilityLabel: "Barrierefreiheit umschalten",
       accessibility: "Barrierefrei",
-      footer: "© 2026 alexgamingdev",
-      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite", redeem: "Startseite"},
+      footer: "© 2026 alexgamingdev. Alle Rechte vorbehalten. alexgamingdev™ und das stilisierte Monogramm-Logo mit dem geschwungenen Band sind geistiges Eigentum von Alexander Dennhoven.",
+      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite", redeem: "Startseite", profile: "Startseite", authaction: "Startseite", notfound: "Startseite"},
       footerDocs: "Dokumentation",
       contactVerification: {
         prompt: "Bestätige kurz, dass du ein Mensch bist, um die Kontaktdaten lesbar anzuzeigen.",
@@ -108,25 +109,22 @@
           title: "Code einlösen | Alexander Dennhoven | alexgamingdev",
           description: "Löse einen Code von alexgamingdev ein.",
           keywords: "Code einlösen, alexgamingdev"
+        },
+        profile: {
+          title: "Profil | Alexander Dennhoven | alexgamingdev",
+          description: "Profil auf alexgamingdev.",
+          keywords: "Profil, alexgamingdev"
+        },
+        authaction: {
+          title: "Konto-Aktion | Alexander Dennhoven | alexgamingdev",
+          description: "Bestätige deine E-Mail-Adresse oder setze dein Passwort zurück.",
+          keywords: "Konto, E-Mail, Passwort, alexgamingdev"
+        },
+        notfound: {
+          title: "Seite nicht gefunden | Alexander Dennhoven | alexgamingdev",
+          description: "Die gesuchte Seite gibt es nicht.",
+          keywords: "404, nicht gefunden, alexgamingdev"
         }
-      },
-      redeemContent: {
-        eyebrow: "EINLÖSEN",
-        title: "Löse deinen<br><span style=\"color:var(--accent)\">Code ein.</span>",
-        intro: "Öffne einen Einlöse-Link oder gib deinen Code manuell ein.",
-        heading: "Dein Code",
-        empty: "Es wurde noch kein Code gefunden. Gib unten deinen Code ein.",
-        checking: "Code wird geprüft …",
-        found: "Code gültig:",
-        notFound: "Dieser Code wurde nicht gefunden oder ist nicht mehr gültig.",
-        error: "Der Code konnte gerade nicht geprüft werden. Bitte versuche es später erneut.",
-        validUntil: "Gültig bis",
-        invalid: "Dieser Code ist ungültig. Erlaubt sind 3 bis 64 Zeichen ohne Leerzeichen und Schrägstriche.",
-        inputLabel: "Code eingeben",
-        submit: "Code prüfen",
-        copy: "Code kopieren",
-        copied: "Kopiert!",
-        copyFailed: "Kopieren nicht möglich"
       },
       homeContent: {
         role: '<span class="status-dot"></span> Softwareentwickler <span class="eyebrow-divider">/</span> Content Creator',
@@ -204,7 +202,7 @@
         profilesLabel: "Social-Media- und Entwicklerprofile",
         items: [
           ["Code, Projekte & Open Source", "github.com/alexgamingdev"],
-          ["Älteres Konto", "github.com/alexgamingstudios", "GitHub (alt)"],
+          ["Älteres Konto", "github.com/alexgamingstudio", "GitHub (alt)"],
           ["Videos & technische Einblicke", "youtube.com/@alexgamingdev"],
           ["Gedanken & Community", "alexgaming.is-a.dev"],
           ["Berufliche Einblicke & Vernetzung", "linkedin.com/in/alexgamingdev"],
@@ -243,11 +241,12 @@
         eyebrow: "DATENSCHUTZ",
         title: "Deine Daten.<br><span style=\"color:var(--accent)\">Transparent erklärt.</span>",
         intro: "Diese Hinweise erklären, welche Daten beim Besuch dieser Website verarbeitet werden und welche Rechte du hast.",
-        headings: ["Verantwortlicher", "Hosting, DNS und Server-Protokolle", "Kontaktformular und externe Links", "Lokale Einstellungen und Schriftarten", "Deine Rechte"],
+        headings: ["Verantwortlicher", "Hosting, DNS und Server-Protokolle", "Kontaktformular und externe Links", "Konto und Anmeldung (optional)", "Lokale Einstellungen und Schriftarten", "Deine Rechte"],
         paragraphs: [
           "Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist Alexander Dennhoven, online bekannt als alexgamingdev. Kontakt: legacy [at] mail [dot] alexgaming [dot] is-a [dot] dev. Die Telefonnummer wird zum Schutz vor automatisierter Erfassung ausgeschrieben: +49 [eins sieben sechs] [sechs sechs drei acht eins eins neun drei].",
           "Die Website wird als statische Website über GitHub Pages bereitgestellt. Die Domain wird über das is-a.dev-Projekt verwaltet; DNS wird über Cloudflare bereitgestellt. GitHub Pages verarbeitet die Website-Aufrufe und kann technische Verbindungsdaten wie IP-Adresse, Zeitpunkt, angeforderte URL, Referrer, Browserkennung und Statuscode in Server- und Sicherheitsprotokollen verarbeiten. Cloudflare kann DNS-Anfragedaten verarbeiten; falls ein Proxy aktiviert ist, können auch Website-Aufrufdaten verarbeitet werden. Das is-a.dev-Projekt verwaltet die Domain-Registrierung. Es gelten zusätzlich die Datenschutzhinweise der jeweiligen Anbieter.",
           "Wenn du das Kontaktformular nutzt, werden die eingegebenen Angaben zur Bearbeitung deiner Nachricht an Formspree übermittelt. Bitte sende keine sensiblen oder besonders geschützten Informationen. Für die Verarbeitung durch Formspree gelten deren Datenschutzbestimmungen. Links zu sozialen Netzwerken und anderen externen Diensten führen erst nach deinem Klick zu deren Anbietern; dort gelten deren jeweilige Datenschutzbestimmungen. Wenn der Verifizierungsdienst eingerichtet ist und du im Barrierefreiheitsmodus lesbare Kontaktdaten anforderst, wird Cloudflare Turnstile zur menschlichen Prüfung geladen. Dabei verarbeitet Cloudflare technische Verbindungsdaten, einschließlich deiner IP-Adresse. Für individuell freigegebene Profil-Exporte verarbeitet der Cloudflare Worker die Anfrage einschließlich der persönlichen Zugangs-URL sowie technische Verbindungsdaten wie die IP-Adresse. Der Zugang schaltet ausschließlich kuratierte öffentliche Profildaten frei und kann widerrufen werden. In Cloudflare KV wird nur ein SHA-256-Hash des Zugangstokens mit einem Freigabestatus abgelegt. Die Antworten sind als nicht-cachebar markiert; Cloudflare kann dennoch notwendige Sicherheits- und Betriebsdaten verarbeiten.",
+          "Die Anmeldung ist freiwillig. Alle Seiten außer der Einlöse-Seite funktionieren ohne Konto; ein Konto brauchst du, um Codes einzulösen und ein öffentliches Profil zu erstellen. Für Anmeldung, Datenbank und den Versand von E-Mails nutze ich Firebase von Google. Je nach gewählter Methode werden deine E-Mail-Adresse und ein Passwort-Hash, deine Telefonnummer (Bestätigung per SMS, geschützt durch Google reCAPTCHA) oder die Kennung und E-Mail-Adresse deines Google- oder GitHub-Kontos verarbeitet, dazu technische Verbindungsdaten wie die IP-Adresse. Gespeichert werden außerdem der Zeitpunkt der Registrierung, optional die Angaben deines Profils (Profilname, Anzeigename, Text und Website; diese sind öffentlich sichtbar) sowie Moderationsdaten wie Verifizierung oder eine Sperre mit Dauer und Grund. Rechtsgrundlagen sind die Bereitstellung der gewünschten Funktionen (Art. 6 Abs. 1 lit. b DSGVO) und das berechtigte Interesse an Sicherheit und Missbrauchsschutz (Art. 6 Abs. 1 lit. f DSGVO). Bei der Anmeldung per Telefonnummer können SMS-Kosten bei deinem Mobilfunkanbieter anfallen. Deine Anmeldung wird im Browser gespeichert, nicht als Cookie. Dein Profil kannst du jederzeit selbst löschen; die Löschung deines Kontos kannst du über das Kontaktformular verlangen. Eine Übermittlung an Google-Server außerhalb der EU ist möglich; es gelten die Garantien des Anbieters.",
           "Diese Website setzt keine Analyse- oder Werbe-Cookies. Eine Spracheinstellung, der Barrierefreiheitsmodus und weitere URL-Parameter können in deinem Browser im localStorage gespeichert werden, damit die gewählten Einstellungen bei der Navigation erhalten bleiben. Die Website lädt Schriftarten von Google Fonts; beim Laden wird eine Verbindung zu Google hergestellt, wobei technische Verbindungsdaten übertragen werden können. Du kannst externe Schriftarten durch Browser-Einstellungen oder Erweiterungen blockieren. Einzelheiten stehen in den Datenschutzhinweisen von Google.",
           "Du hast im Rahmen der gesetzlichen Voraussetzungen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. Für Anfragen nutze bitte das Kontaktformular oder die oben angegebene, gegen automatische Erfassung geschützte E-Mail-Adresse."
         ],
@@ -257,7 +256,8 @@
           cloudflare: "Cloudflare-Datenschutzerklärung",
           isadev: "is-a.dev-Projekt",
           formspree: "Datenschutzhinweise von Formspree",
-          google: "Google-Datenschutzerklärung"
+          google: "Google-Datenschutzerklärung",
+          firebase: "Firebase-Datenschutzhinweise"
         }
       },
       imprintContent: {
@@ -284,8 +284,8 @@
       languageLabel: "Choose language",
       accessibilityLabel: "Toggle accessibility mode",
       accessibility: "Accessibility",
-      footer: "© 2026 alexgamingdev",
-      footerLinks: {home: "About", about: "Channels", channels: "Contact", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home", redeem: "Home"},
+      footer: "© 2026 alexgamingdev. All rights reserved. alexgamingdev™ and the stylized monogram logo with the curved ribbon are the intellectual property of Alexander Dennhoven.",
+      footerLinks: {home: "About", about: "Channels", channels: "Contact", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home", redeem: "Home", profile: "Home", authaction: "Home", notfound: "Home"},
       footerDocs: "Documentation",
       contactVerification: {
         prompt: "Complete a quick human check to view readable contact details.",
@@ -335,25 +335,22 @@
           title: "Redeem a code | Alexander Dennhoven | alexgamingdev",
           description: "Redeem a code from alexgamingdev.",
           keywords: "redeem, code, alexgamingdev"
+        },
+        profile: {
+          title: "Profile | Alexander Dennhoven | alexgamingdev",
+          description: "Profile on alexgamingdev.",
+          keywords: "profile, alexgamingdev"
+        },
+        authaction: {
+          title: "Account action | Alexander Dennhoven | alexgamingdev",
+          description: "Confirm your e-mail address or reset your password.",
+          keywords: "account, e-mail, password, alexgamingdev"
+        },
+        notfound: {
+          title: "Page not found | Alexander Dennhoven | alexgamingdev",
+          description: "The page you are looking for does not exist.",
+          keywords: "404, not found, alexgamingdev"
         }
-      },
-      redeemContent: {
-        eyebrow: "REDEEM",
-        title: "Redeem<br><span style=\"color:var(--accent)\">your code.</span>",
-        intro: "Open a redeem link or enter your code manually.",
-        heading: "Your code",
-        empty: "No code found yet. Enter your code below.",
-        checking: "Checking code …",
-        found: "Valid code:",
-        notFound: "This code was not found or is no longer valid.",
-        error: "The code could not be checked right now. Please try again later.",
-        validUntil: "Valid until",
-        invalid: "This code is not valid. Use 3 to 64 characters without spaces or slashes.",
-        inputLabel: "Enter a code",
-        submit: "Check code",
-        copy: "Copy code",
-        copied: "Copied!",
-        copyFailed: "Could not copy"
       },
       homeContent: {
         role: '<span class="status-dot"></span> Software Developer <span class="eyebrow-divider">/</span> Content Creator',
@@ -431,7 +428,7 @@
         profilesLabel: "Social media and developer profiles",
         items: [
           ["Code, projects & open source", "github.com/alexgamingdev"],
-          ["Previous account", "github.com/alexgamingstudios", "GitHub (legacy)"],
+          ["Previous account", "github.com/alexgamingstudio", "GitHub (legacy)"],
           ["Videos & technical insights", "youtube.com/@alexgamingdev"],
           ["Thoughts & community", "alexgaming.is-a.dev"],
           ["Professional updates & networking", "linkedin.com/in/alexgamingdev"],
@@ -470,11 +467,12 @@
         eyebrow: "PRIVACY",
         title: "Your data.<br><span style=\"color:var(--accent)\">Clearly explained.</span>",
         intro: "This notice explains what data is processed when you visit this website and what rights you have.",
-        headings: ["Controller", "Hosting, DNS and server logs", "Contact form and external links", "Local settings and fonts", "Your rights"],
+        headings: ["Controller", "Hosting, DNS and server logs", "Contact form and external links", "Account and sign-in (optional)", "Local settings and fonts", "Your rights"],
         paragraphs: [
           "The controller responsible for processing personal data on this website is Alexander Dennhoven, known online as alexgamingdev. Contact: legacy [at] mail [dot] alexgaming [dot] is-a [dot] dev. To reduce automated collection, the telephone number is written out: +49 [one seven six] [six six three eight one one nine three].",
           "This static website is served through GitHub Pages. The domain is managed through the is-a.dev project and DNS is provided through Cloudflare. GitHub Pages handles website requests and may process technical connection data such as your IP address, timestamp, requested URL, referrer, browser user agent and response status in server or security logs. Cloudflare may process DNS lookup data; if proxying is enabled, its services may also process website request data. The is-a.dev project manages domain registration. The providers’ privacy notices also apply.",
           "If you use the contact form, the information you enter is sent to Formspree so your message can be handled. Please do not submit sensitive or special-category personal data. Formspree’s privacy notice applies to its processing. Social network and other external links connect to those providers only after you click; their own privacy notices then apply. If the verification service is configured and you request readable contact details in accessibility mode, Cloudflare Turnstile is loaded for human verification. Cloudflare processes technical connection data, including your IP address, for this check. For individually approved profile exports, the Cloudflare Worker processes the request, including its personal access URL, and technical connection data such as the IP address. Access reveals only curated public profile information and can be revoked. Cloudflare KV stores only a SHA-256 hash of the access token and an approval status. Responses are marked as non-cacheable; Cloudflare may still process necessary security and operational data.",
+          "Signing in is optional. Every page except the redeem page works without an account; you need one to redeem codes and to create a public profile. Sign-in, the database and the sending of e-mails use Firebase by Google. Depending on the method you choose, your e-mail address and a password hash, your phone number (verified by SMS and protected by Google reCAPTCHA) or the identifier and e-mail address of your Google or GitHub account are processed, along with technical connection data such as your IP address. We also store the time you registered, optionally your profile details (profile name, display name, text and website; these are publicly visible) and moderation data such as verification or a suspension with its duration and reason. The legal bases are providing the features you ask for (Art. 6(1)(b) GDPR) and the legitimate interest in security and abuse prevention (Art. 6(1)(f) GDPR). Phone sign-in may incur SMS charges from your carrier. Your sign-in is stored in your browser, not as a cookie. You can delete your profile at any time yourself; you can ask for your account to be deleted through the contact form. Data may be transferred to Google servers outside the EU; the provider’s safeguards apply.",
           "This website does not use analytics or advertising cookies. Your language choice, accessibility mode and other URL parameters may be stored in your browser’s localStorage so your settings continue as you navigate. The site loads fonts from Google Fonts; this establishes a connection to Google and may transmit technical connection data. You can block externally hosted fonts through browser settings or extensions. See Google’s privacy notice for details.",
           "Where applicable, you have rights to access, correct, erase, restrict or object to processing, and to data portability. You may also lodge a complaint with a data protection supervisory authority. For requests, please use the contact form or the email address above, which is intentionally obfuscated against automated collection."
         ],
@@ -484,7 +482,8 @@
           cloudflare: "Cloudflare privacy policy",
           isadev: "is-a.dev project",
           formspree: "Formspree privacy policy",
-          google: "Google privacy policy"
+          google: "Google privacy policy",
+          firebase: "Firebase privacy information"
         }
       },
       imprintContent: {
@@ -886,89 +885,6 @@
     setText("[data-imprint-privacy]", copy.privacyText, true);
   }
 
-  function applyRedeemLanguage(copy) {
-    setText(".subpage-hero .eyebrow", copy.eyebrow);
-    setText(".subpage-hero h1", copy.title, true);
-    setText(".subpage-hero > p:last-child", copy.intro);
-    setText("[data-redeem-heading]", copy.heading);
-    setText("[data-redeem-form-label]", copy.inputLabel);
-    setText("[data-redeem-submit]", copy.submit);
-    setText("[data-redeem-copy]", copy.copy);
-
-    const status = document.querySelector("[data-redeem-status]");
-    const result = document.querySelector("[data-redeem-result]");
-    const details = document.querySelector("[data-redeem-details]");
-    const output = document.querySelector("[data-redeem-code]");
-    const input = document.querySelector("#redeem-input");
-    const copyButton = document.querySelector("[data-redeem-copy]");
-    const trimmed = (redeemCode || "").trim();
-    const valid = /^[^\s/]{3,64}$/.test(trimmed) && trimmed !== "." && trimmed !== ".." && !/^__.*__$/.test(trimmed);
-
-    const localized = value => {
-      if (typeof value === "string") return value;
-      if (value && typeof value === "object") return value[language] || value.en || value.de || "";
-      return "";
-    };
-    const setStatus = (message, isError = false) => {
-      status.textContent = message;
-      status.classList.toggle("is-error", isError);
-    };
-
-    result.hidden = true;
-    details.hidden = true;
-    if (!trimmed) {
-      setStatus(copy.empty);
-    } else if (!valid) {
-      setStatus(copy.invalid, true);
-      input.value = trimmed.slice(0, 64);
-    } else {
-      input.value = trimmed;
-      setStatus(copy.checking);
-      import(redeemModuleUrl)
-        .then(module => module.lookupCode(trimmed))
-        .catch(error => {
-          console.error("Could not load the redeem service.", error);
-          return { status: "error" };
-        })
-        .then(outcome => {
-          if (outcome.status === "found") {
-            setStatus(copy.found);
-            output.textContent = trimmed;
-            result.hidden = false;
-            const data = outcome.data || {};
-            const title = localized(data.title);
-            const description = localized(data.description);
-            const expiry = document.querySelector("[data-redeem-expiry]");
-            setText("[data-redeem-title]", title);
-            setText("[data-redeem-description]", description);
-            document.querySelector("[data-redeem-title]").hidden = !title;
-            document.querySelector("[data-redeem-description]").hidden = !description;
-            const expiresAt = data.expiresAt && typeof data.expiresAt.toDate === "function" ? data.expiresAt.toDate() : null;
-            expiry.hidden = !expiresAt;
-            if (expiresAt) expiry.textContent = `${copy.validUntil} ${expiresAt.toLocaleDateString(language === "de" ? "de-DE" : "en-US", {dateStyle: "long"})}`;
-            details.hidden = !(title || description || expiresAt);
-          } else if (outcome.status === "notfound") {
-            setStatus(copy.notFound, true);
-          } else {
-            setStatus(copy.error, true);
-          }
-        });
-    }
-
-    if (copyButton.dataset.bound) return;
-    copyButton.dataset.bound = "true";
-    copyButton.addEventListener("click", async () => {
-      let label = copy.copied;
-      try {
-        await navigator.clipboard.writeText(output.textContent);
-      } catch (error) {
-        label = copy.copyFailed;
-      }
-      copyButton.textContent = label;
-      window.setTimeout(() => { copyButton.textContent = copy.copy; }, 2000);
-    });
-  }
-
   function applyLanguage() {
     const copy = translations[language];
     applyCommonLanguage(copy);
@@ -1029,7 +945,12 @@
     if (page === "contact") applyContactLanguage(copy.contactContent);
     if (page === "privacy") applyPrivacyLanguage(copy.privacyContent);
     if (page === "imprint") applyImprintLanguage(copy.imprintContent);
-    if (page === "redeem") applyRedeemLanguage(copy.redeemContent);
+    if (page === "notfound") {
+      setText("[data-notfound-text]", language === "en" ? "The page you are looking for does not exist or has moved." : "Die gesuchte Seite gibt es nicht oder sie wurde verschoben.");
+      setText("[data-notfound-home]", language === "en" ? "Back to home" : "Zur Startseite");
+      setText(".subpage-hero h1", language === "en" ? 'Page not<br><span style="color:var(--accent)">found.</span>' : 'Seite nicht<br><span style="color:var(--accent)">gefunden.</span>', true);
+      setText(".subpage-hero > p:last-child", language === "en" ? "Nothing lives at this address." : "Unter dieser Adresse gibt es nichts.");
+    }
     if (page === "docs") {
       document.querySelectorAll("[data-doc-language]").forEach(section => {
         section.hidden = section.dataset.docLanguage !== language;
@@ -1099,15 +1020,77 @@
     params.forEach((value, key) => {
       if (!target.searchParams.has(key)) target.searchParams.set(key, value);
     });
+    if (target.pathname === window.location.pathname) {
+      // Same-page links (language switch) keep one-off values such as a redeem code or an e-mail action code.
+      const current = new URL(window.location.href);
+      transientParams.forEach(key => {
+        if (current.searchParams.has(key) && !target.searchParams.has(key)) target.searchParams.set(key, current.searchParams.get(key));
+      });
+    }
     link.href = target.href;
+    const storable = new URLSearchParams(target.searchParams);
+    transientParams.forEach(key => storable.delete(key));
     try {
-      localStorage.setItem(stateStorageKey, target.searchParams.toString());
+      localStorage.setItem(stateStorageKey, storable.toString());
     } catch (error) {
       console.warn("Could not save URL preferences.", error);
     }
   });
 
+  /* Seasonal logo, following the Brand & Media Kit (section 1): season editions around an event,
+     peak editions only on the peak days. The first matching rule wins. "MM-DD" ranges repeat every year
+     (and may wrap the new year); "YYYY-MM-DD" ranges apply once. Dates use Berlin time for every visitor.
+     Preview any edition with ?logo=halloween_peak (or ?logo=default). */
+  const logoBase = "https://alexgamingdev.github.io/icons/";
+  const logoTimeZone = "Europe/Berlin";
+  const logoRules = [
+    { file: "christmas_peak.png", from: "12-24", to: "12-26" },
+    { file: "newyear_peak.png", from: "12-31", to: "01-01" },
+    { file: "halloween_peak.png", from: "10-31", to: "10-31" },
+    { file: "pride_peak.png", from: "06-28", to: "06-28" },
+    { file: "christmas_season.png", from: "12-01", to: "12-23" },
+    { file: "newyear_season.png", from: "12-27", to: "01-06" },
+    { file: "halloween_season.png", from: "10-01", to: "10-30" },
+    { file: "pride_season.png", from: "06-01", to: "06-30" },
+    { file: "soccer_season.png", from: "2027-06-24", to: "2027-07-25" },
+    { file: "soccer_season.png", from: "2028-06-09", to: "2028-07-09" }
+  ];
+
+  function berlinToday(now = new Date()) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: logoTimeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  }
+
+  function logoRuleMatches(rule, today) {
+    if (rule.from.length === 10) return today >= rule.from && today <= rule.to;
+    const monthDay = today.slice(5);
+    return rule.from <= rule.to
+      ? monthDay >= rule.from && monthDay <= rule.to
+      : monthDay >= rule.from || monthDay <= rule.to;
+  }
+
+  function applySeasonalLogo() {
+    const preview = new URLSearchParams(window.location.search).get("logo");
+    let file = null;
+    if (preview) {
+      file = logoRules.map(rule => rule.file).find(name => name === `${preview}.png`) || null;
+    } else {
+      const rule = logoRules.find(candidate => logoRuleMatches(candidate, berlinToday()));
+      file = rule ? rule.file : null;
+    }
+    const wanted = file || "favicon.png";
+    if ((document.documentElement.dataset.logo || "favicon.png") === wanted) return;
+    const probe = new Image();
+    probe.onload = () => {
+      document.querySelectorAll("img.brand-logo").forEach(image => { image.src = logoBase + wanted; });
+      document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(link => { link.href = logoBase + wanted; });
+      document.documentElement.dataset.logo = wanted;
+    };
+    probe.src = logoBase + wanted; // if the image cannot be loaded, the current logo simply stays
+  }
+
   applyLanguage();
+  applySeasonalLogo();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) applySeasonalLogo(); });
   setAccessibility(params.get("a11y") === "true", false);
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
     setupScrollReveals();

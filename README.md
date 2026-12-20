@@ -51,12 +51,44 @@ In the Cloudflare dashboard, add the printed `KV_KEY` to the `PROFILE_ACCESS` na
 | Imprint | [`imprint/index.html`](./imprint/index.html) |
 | Documentation | [`docs/index.html`](./docs/index.html) |
 | Redeem (not indexed) | [`redeem/index.html`](./redeem/index.html) |
+| Profile (not indexed) | [`profile/index.html`](./profile/index.html) |
+| E-mail actions (not indexed) | [`auth/action/index.html`](./auth/action/index.html) |
+| Not found / profile forwarding | [`404.html`](./404.html) |
 
-### Redeem links
+### Accounts, redeem links and profiles
 
-`https://alexgaming.is-a.dev/redeem?code=AGD-SP7837a` opens the redeem page, which reads the `code` query parameter, validates its format (3–64 characters, no spaces or `/`) and looks the code up in Firestore (`codes/<code>`, loaded on demand from [`assets/js/redeem-firebase.js`](./assets/js/redeem-firebase.js)). Matching, active and unexpired codes are shown with a copy button and their localized title and description.
+Signing in is optional and only relevant for three places; the rest of the site never asks for it.
 
-Each document in the `codes` collection uses the exact code as its ID and has: `active` (boolean, required), `title` and `description` (each either a string or a map `{de, en}`) and optionally `expiresAt` (timestamp). Firestore security rules allow single-document reads only; listing and writes are denied. The code is never saved to local storage or added to internal navigation links, the page is `noindex` and sends no referrer, and it is intentionally not listed in the sitemap.
+| Address | What it does |
+| --- | --- |
+| `/redeem/?code=…` | Needs a confirmed, non-suspended account. Looks the code up in Firestore (`codes/<code>`) and shows its localized title, description and expiry. |
+| `/profile/` | Sign in, then create or edit your own profile. |
+| `/profile/<name>` | Public profile page. Served through `404.html`, which forwards to `/profile/?u=<name>`. `/profile/alexgamingdev` ships as a preset reserved for one account and has no verified badge. |
+| `/auth/action/` | Branded page for the links in Firebase e-mails (confirm e-mail, reset password, recover e-mail). |
+
+Sign-in methods: e-mail + password, phone (SMS), Google and GitHub. Game Center is not available in the Firebase web SDK.
+
+Code layout: [`firebase-core.js`](./assets/js/firebase-core.js) (Firebase init), [`account.js`](./assets/js/account.js) (session + sign-in panel), [`redeem.js`](./assets/js/redeem.js), [`profile.js`](./assets/js/profile.js), [`auth-action.js`](./assets/js/auth-action.js). Firebase is loaded only on these pages; Analytics is intentionally not used.
+
+Firestore collections: `codes` (`active`, `title`, `description`, `expiresAt`), `users` (`email`/`phone`, `createdAt`, `handle`; moderation fields `banned`, `bannedUntil`, `banReason` are admin-only) and `profiles` (`uid`, `handle`, `displayName`, `bio`, `website`; `verified` is admin-only). Access is enforced by Firestore security rules, not by the page.
+
+Codes, bans and the blue check are managed with the local `admin.html`, which must never be committed: the deploy workflow publishes the whole repository.
+
+One-off URL values (`code`, `u`, `mode`, `oobCode`, `continueUrl`, `apiKey`) are never saved to local storage or added to navigation links.
+
+### Seasonal logos
+
+`assets/js/site.js` swaps the header, footer and favicon logo automatically, following the Brand & Media Kit. The PNGs live in the [icons repository](https://github.com/alexgamingdev/icons) and are loaded from `https://alexgamingdev.github.io/icons/`. Dates use Berlin time, so every visitor sees the same edition.
+
+| Edition | Season (build-up) | Peak |
+| --- | --- | --- |
+| Christmas | Dec 1–23 | Dec 24–26 |
+| New Year | Dec 27–Jan 6 | Dec 31–Jan 1 |
+| Halloween | Oct 1–30 | Oct 31 |
+| Pride | Jun 1–30 | Jun 28 (assumed, adjust to your main Pride days) |
+| Soccer | Women's World Cup 2027 (Jun 24–Jul 25), EURO 2028 (Jun 9–Jul 9) | – |
+
+Peaks win over seasons, Pride Month wins over a tournament that overlaps it, and every other day shows the primary mark. Edit `logoRules` in `site.js` to change dates or add tournaments. Preview an edition with `?logo=halloween_peak` (or `?logo=default`). If an image cannot be loaded, the primary mark stays. The `og:image`, the JSON-LD logo and the web manifest stay on the primary mark, because crawlers do not run JavaScript.
 
 ## Run locally
 
@@ -106,6 +138,12 @@ The canonical primary domain is `https://alexgaming.is-a.dev/`; the provisional 
 │   └── index.html
 ├── redeem/
 │   └── index.html
+├── profile/
+│   └── index.html
+├── auth/
+│   └── action/
+│       └── index.html
+├── 404.html
 ├── CNAME
 ├── index.html
 ├── robots.txt
@@ -117,7 +155,7 @@ The canonical primary domain is `https://alexgaming.is-a.dev/`; the provisional 
 
 - [GitHub](https://github.com/alexgamingdev)
 - [YouTube](https://www.youtube.com/@alexgamingdev)
-- [Legacy GitHub](https://github.com/alexgamingstudios)
+- [Legacy GitHub](https://github.com/alexgamingstudio)
 - [Bluesky](https://bsky.app/profile/alexgaming.is-a.dev)
 - [LinkedIn](https://www.linkedin.com/in/alexgamingdev)
 - [X](https://x.com/alexgamingdev)
@@ -135,3 +173,5 @@ The canonical primary domain is `https://alexgaming.is-a.dev/`; the provisional 
 ## License
 
 No license has been specified. Unless a license is added, the source code remains under its default copyright; permission to reuse, modify, or redistribute it is not granted.
+
+© 2026 alexgamingdev. alexgamingdev™ and its black-and-blue monogram logo are trademarks and intellectual property of Alexander Dennhoven.

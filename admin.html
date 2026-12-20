@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | alexgamingdev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000; --surface: #171e19; --surface-light: #202923;
+      --text: #f0f2ec; --muted: #a0aaa1; --quiet: #707b72;
+      --accent: #00ffff; --accent-dark: #062525; --danger: #ff8a8a; --blue: #1d9bf0;
+      --line: rgba(229, 237, 226, 0.14);
+      --mono: "DM Mono", "Courier New", monospace;
+      --sans: "Manrope", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.55 var(--sans); }
+    h1, h2, h3, p { margin: 0; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+      border: 1px solid var(--line); border-radius: 4px; background: transparent; cursor: pointer; font-weight: 600; }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #001414; }
+    .btn-primary:hover { background: #7dffff; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover { border-color: var(--danger); }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
+      width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-light); }
+    textarea { min-height: 84px; resize: vertical; }
+    input[readonly] { color: var(--muted); border-style: dashed; }
+    input::placeholder, textarea::placeholder { color: var(--quiet); }
+    .mono { font-family: var(--mono); }
+    .field { margin-bottom: 16px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent); }
+
+    #login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-box { width: 100%; max-width: 380px; padding: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .login-box h1 { margin-bottom: 6px; font-size: 24px; letter-spacing: -0.01em; }
+    .login-box > p { margin-bottom: 22px; color: var(--muted); }
+    .login-box .btn { width: 100%; }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+    .topbar h1 { font-size: 20px; letter-spacing: -0.01em; }
+    .who { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    .tabs { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--line); }
+    .tab { padding: 14px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 24px; padding: 24px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 16px; } .topbar { padding: 14px 16px; } .tabs { padding: 0 16px; } }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .toolbar input { flex: 1 1 200px; }
+    .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .row { display: grid; grid-template-columns: minmax(110px, 190px) auto 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 12px 10px;
+      border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; }
+    .row:hover { background: var(--surface); }
+    .row[aria-current="true"] { background: var(--accent-dark); box-shadow: inset 3px 0 0 var(--accent); }
+    .row .main { font-family: var(--mono); font-weight: 500; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; }
+    .row .sub { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .aside { color: var(--quiet); font-size: 13px; white-space: nowrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .chip.on { border-color: var(--accent); color: var(--accent); }
+    .chip.bad { border-color: var(--danger); color: var(--danger); }
+    .chip.blue { border-color: var(--blue); color: var(--blue); }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr auto; } .row .sub { grid-column: 1 / -1; order: 3; } .row .aside { display: none; } }
+    .empty { padding: 28px 10px; color: var(--muted); }
+    .badge { width: 16px; height: 16px; flex: none; }
+
+    .editor { padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); position: sticky; top: 16px; }
+    @media (max-width: 900px) { .editor { position: static; } }
+    .editor h2 { margin-bottom: 18px; font-size: 18px; }
+    .editor h3 { margin: 22px 0 10px; font-size: 14px; color: var(--muted); font-weight: 700; }
+    .generate { display: grid; grid-template-columns: 90px 70px auto; gap: 8px; align-items: end; margin-top: 8px; }
+    .generate label { margin-bottom: 4px; font-size: 12px; }
+    .check { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .check label { margin: 0; color: var(--text); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .actions .spacer { flex: 1; }
+    .hint { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 12px; overflow-wrap: anywhere; }
+    .facts { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0 0 6px; font-size: 14px; }
+    .facts dt { color: var(--quiet); }
+    .facts dd { margin: 0; overflow-wrap: anywhere; }
+    .box { padding: 14px; border: 1px solid var(--line); border-radius: 4px; }
+    .box.bad { border-color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <p class="status" id="boot" role="status" style="padding:24px">Wird geladen …</p>
+
+  <main id="login" hidden>
+    <form class="login-box" id="login-form">
+      <h1>Admin</h1>
+      <p>Melde dich mit deinem Firebase-Konto an.</p>
+      <div class="field"><label for="login-email">E-Mail</label><input id="login-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="login-password">Passwort</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" type="submit" id="login-submit">Anmelden</button>
+      <p class="status" id="login-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <h1>Admin</h1>
+      <div class="who">
+        <span id="who-email"></span>
+        <button class="btn" type="button" id="logout">Abmelden</button>
+      </div>
+    </header>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" id="tab-codes-btn" aria-selected="true">Codes</button>
+      <button class="tab" type="button" role="tab" id="tab-accounts-btn" aria-selected="false">Konten</button>
+    </div>
+
+    <!-- ===== Codes ===== -->
+    <div class="layout" id="tab-codes">
+      <section aria-label="Alle Codes">
+        <div class="toolbar">
+          <input id="search" type="text" placeholder="Codes durchsuchen" aria-label="Codes durchsuchen">
+          <button class="btn" type="button" id="refresh">Aktualisieren</button>
+          <button class="btn btn-primary" type="button" id="new">Neuer Code</button>
+        </div>
+        <ul class="list" id="list"></ul>
+        <p class="empty" id="list-state" role="status" aria-live="polite">Codes werden geladen …</p>
+      </section>
+
+      <form class="editor" id="editor" autocomplete="off">
+        <h2 id="editor-title">Neuer Code</h2>
+        <div class="field">
+          <label for="f-code">Code</label>
+          <input id="f-code" class="mono" type="text" maxlength="64" spellcheck="false" autocapitalize="none" placeholder="z. B. AGD-SP7837a" required>
+          <div class="generate" id="generate">
+            <div><label for="gen-prefix">Präfix</label><input id="gen-prefix" class="mono" type="text" value="AGD-" maxlength="16"></div>
+            <div><label for="gen-length">Länge</label><input id="gen-length" type="number" value="8" min="4" max="40"></div>
+            <button class="btn" type="button" id="generate-btn">Zufälligen Code erzeugen</button>
+          </div>
+        </div>
+        <div class="check"><input id="f-active" type="checkbox" checked><label for="f-active">Aktiv (auf der Website einlösbar)</label></div>
+        <div class="field-row">
+          <div class="field"><label for="f-title-de">Titel (Deutsch)</label><input id="f-title-de" type="text" placeholder="20 % Rabatt"></div>
+          <div class="field"><label for="f-title-en">Titel (Englisch)</label><input id="f-title-en" type="text" placeholder="20% off"></div>
+        </div>
+        <div class="field"><label for="f-desc-de">Beschreibung (Deutsch)</label><textarea id="f-desc-de" placeholder="Was macht der Code?"></textarea></div>
+        <div class="field"><label for="f-desc-en">Beschreibung (Englisch)</label><textarea id="f-desc-en" placeholder="What does the code do?"></textarea></div>
+        <div class="field"><label for="f-expires">Gültig bis (optional, einschließlich)</label><input id="f-expires" type="date"></div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" id="save">Code speichern</button>
+          <button class="btn" type="button" id="copy-link" hidden>Link kopieren</button>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" id="delete" hidden>Code löschen</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="hint">Deine Benutzer-ID für die Firestore-Regeln: <span class="mono" id="uid"></span></p>
+      </form>
+    </div>
+
+    <!-- ===== Konten ===== -->
+    <div class="layout" id="tab-accounts" hidden>
+      <section aria-label="Alle Konten">
+        <div class="toolbar">
+          <input id="a-search" type="text" placeholder="Konten durchsuchen (Profilname, E-Mail, Telefon, ID)" aria-label="Konten durchsuchen">
+          <button class="btn" type="button" id="a-refresh">Aktualisieren</button>
+        </div>
+        <ul class="list" id="a-list"></ul>
+        <p class="empty" id="a-state" role="status" aria-live="polite">Konten werden geladen …</p>
+      </section>
+
+      <div class="editor" id="a-editor">
+        <h2 id="a-title">Konto auswählen</h2>
+        <p class="empty" id="a-none">Wähle links ein Konto aus, um es zu verifizieren oder zu sperren.</p>
+        <div id="a-detail" hidden>
+          <dl class="facts" id="a-facts"></dl>
+
+          <h3>Blauer Haken</h3>
+          <div class="box">
+            <p id="a-verified-text" style="margin-bottom:10px"></p>
+            <button class="btn btn-blue" type="button" id="a-verify"></button>
+          </div>
+
+          <h3>Sperre</h3>
+          <div class="box" id="a-ban-box">
+            <p id="a-ban-text" style="margin-bottom:12px"></p>
+            <div id="a-ban-form">
+              <div class="field">
+                <label for="a-duration">Dauer</label>
+                <select id="a-duration">
+                  <option value="1h">1 Stunde</option>
+                  <option value="24h">24 Stunden</option>
+                  <option value="7d">7 Tage</option>
+                  <option value="30d">30 Tage</option>
+                  <option value="perm">Dauerhaft</option>
+                  <option value="custom">Bis zu einem Datum …</option>
+                </select>
+              </div>
+              <div class="field" id="a-custom-wrap" hidden><label for="a-custom">Gesperrt bis</label><input id="a-custom" type="datetime-local"></div>
+              <div class="field"><label for="a-reason">Grund (für den Nutzer sichtbar, optional)</label><input id="a-reason" type="text" maxlength="200" placeholder="z. B. Verstoß gegen die Regeln"></div>
+              <button class="btn btn-danger" type="button" id="a-ban">Konto sperren</button>
+            </div>
+            <button class="btn" type="button" id="a-unban" hidden>Sperre aufheben</button>
+          </div>
+
+          <h3>Profil</h3>
+          <button class="btn btn-danger" type="button" id="a-delete-profile">Profil löschen</button>
+          <p class="status" id="a-status" role="status" aria-live="polite"></p>
+          <p class="hint">Eine Sperre blockiert Einlösen, Profilbearbeitung und die Anzeige des Profils. Die Anmeldung selbst bleibt möglich, dann erscheint der Sperrhinweis.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-b0Qo_Gh9kGCAESkF-OeuQ6TKXEm9ATY",
+      authDomain: "redeem-alexgaming-dev.firebaseapp.com",
+      projectId: "redeem-alexgaming-dev",
+      storageBucket: "redeem-alexgaming-dev.firebasestorage.app",
+      messagingSenderId: "864938925084",
+      appId: "1:864938925084:web:836ebba5c19cb641ba13d9"
+    };
+    const SITE = "https://alexgaming.is-a.dev";
+    const REDEEM_BASE = SITE + "/redeem?code=";
+
+    // Automatische Anmeldung: Zugangsdaten deines Firebase-Admin-Benutzers hier eintragen.
+    // Diese Datei bleibt nur auf deinem PC. Gib sie nicht weiter und lade sie nirgends hoch.
+    // Leer lassen, um stattdessen die Anmeldemaske zu nutzen.
+    const ADMIN_EMAIL = "";
+    const ADMIN_PASSWORD = "";
+    const AUTO_LOGIN = Boolean(ADMIN_EMAIL && ADMIN_PASSWORD);
+    let autoLoginTried = false;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = selector => document.querySelector(selector);
+
+    const fmt = (date, withTime = false) => date.toLocaleString("de-DE", withTime
+      ? { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }
+      : { day: "2-digit", month: "2-digit", year: "numeric" });
+    const toDate = value => (value && typeof value.toDate === "function" ? value.toDate() : null);
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") node.className = v; else node.setAttribute(k, v === true ? "" : v);
+      }
+      for (const c of children.flat()) if (c !== null && c !== undefined) node.append(c instanceof Node ? c : document.createTextNode(c));
+      return node;
+    }
+    function badgeSvg() {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "badge"); svg.setAttribute("aria-label", "Verifiziert");
+      const pts = Array.from({ length: 24 }, (_, i) => {
+        const r = i % 2 === 0 ? 10.7 : 9.1, a = -Math.PI / 2 + i * Math.PI / 12;
+        return `${i ? "L" : "M"}${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`;
+      }).join(" ") + " Z";
+      const seal = document.createElementNS(NS, "path");
+      seal.setAttribute("d", pts); seal.setAttribute("fill", "#1d9bf0"); seal.setAttribute("stroke", "#1d9bf0"); seal.setAttribute("stroke-width", "1.2"); seal.setAttribute("stroke-linejoin", "round");
+      const check = document.createElementNS(NS, "path");
+      check.setAttribute("d", "M7.8 12.3 L10.9 15.3 L16.6 9"); check.setAttribute("fill", "none"); check.setAttribute("stroke", "#fff");
+      check.setAttribute("stroke-width", "2.2"); check.setAttribute("stroke-linecap", "round"); check.setAttribute("stroke-linejoin", "round");
+      svg.append(seal, check);
+      return svg;
+    }
+    const permissionHint = error => error.code === "permission-denied"
+      ? "Keine Berechtigung. Prüfe die Firestore-Regeln und deine Benutzer-ID (unten im Codes-Tab)."
+      : `Fehlgeschlagen (${error.code || error.message}).`;
+
+    /* ================= login ================= */
+    const authErrors = {
+      "auth/invalid-credential": "E-Mail oder Passwort stimmt nicht.",
+      "auth/invalid-email": "Diese E-Mail-Adresse ist ungültig.",
+      "auth/user-disabled": "Dieses Konto ist deaktiviert.",
+      "auth/too-many-requests": "Zu viele Versuche. Warte kurz und probiere es erneut.",
+      "auth/network-request-failed": "Keine Verbindung zu Firebase. Prüfe dein Internet.",
+      "auth/operation-not-allowed": "Anmeldung per E-Mail ist in Firebase noch nicht aktiviert (Authentication → Sign-in method)."
+    };
+    $("#login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const status = $("#login-status"), button = $("#login-submit");
+      status.textContent = ""; status.className = "status"; button.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, $("#login-email").value.trim(), $("#login-password").value);
+        $("#login-password").value = "";
+      } catch (error) {
+        status.textContent = authErrors[error.code] || `Anmeldung fehlgeschlagen (${error.code || error.message}).`;
+        status.className = "status error";
+      } finally { button.disabled = false; }
+    });
+    $("#logout").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async user => {
+      $("#app").hidden = !user;
+      if (user) {
+        $("#boot").hidden = true; $("#login").hidden = true;
+        $("#who-email").textContent = user.email || "";
+        $("#uid").textContent = user.uid;
+        $("#logout").hidden = AUTO_LOGIN;
+        resetEditor(); loadCodes(); loadAccounts();
+        return;
+      }
+      entries = []; accounts = [];
+      $("#list").replaceChildren(); $("#a-list").replaceChildren();
+      if (AUTO_LOGIN && !autoLoginTried) {
+        autoLoginTried = true;
+        $("#boot").hidden = false; $("#boot").textContent = "Anmeldung läuft …";
+        try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD); return; }
+        catch (error) {
+          $("#login-status").textContent = "Automatische Anmeldung fehlgeschlagen: " + (authErrors[error.code] || error.code || error.message);
+          $("#login-status").className = "status error";
+        }
+      }
+      $("#boot").hidden = true; $("#login").hidden = false;
+    });
+
+    /* ================= tabs ================= */
+    function showTab(name) {
+      for (const id of ["codes", "accounts"]) {
+        $(`#tab-${id}`).hidden = id !== name;
+        $(`#tab-${id}-btn`).setAttribute("aria-selected", String(id === name));
+      }
+    }
+    $("#tab-codes-btn").addEventListener("click", () => showTab("codes"));
+    $("#tab-accounts-btn").addEventListener("click", () => showTab("accounts"));
+
+    /* ================= codes ================= */
+    let entries = [];
+    let editingId = null;
+
+    function validCode(code) { return /^[^\s/]{3,64}$/.test(code) && code !== "." && code !== ".." && !/^__.*__$/.test(code); }
+    function say(message, kind = "") { const e = $("#status"); e.textContent = message; e.className = "status" + (kind ? " " + kind : ""); }
+    function pick(value) { if (typeof value === "string") return value; if (value && typeof value === "object") return value.de || value.en || ""; return ""; }
+    function toMap(de, en) { const m = {}; if (de.trim()) m.de = de.trim(); if (en.trim()) m.en = en.trim(); return Object.keys(m).length ? m : null; }
+    function dateToInput(date) { const p = n => String(n).padStart(2, "0"); return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`; }
+    function randomCode(prefix, length) {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+      const limit = 256 - (256 % alphabet.length);
+      let out = "";
+      while (out.length < length) {
+        for (const b of crypto.getRandomValues(new Uint8Array(length * 2))) if (b < limit && out.length < length) out += alphabet[b % alphabet.length];
+      }
+      return prefix + out;
+    }
+
+    async function loadCodes() {
+      const state = $("#list-state");
+      state.hidden = false; state.textContent = "Codes werden geladen …";
+      try {
+        const snapshot = await getDocs(collection(db, "codes"));
+        entries = snapshot.docs.map(d => ({ id: d.id, data: d.data() })).sort((a, b) => a.id.localeCompare(b.id));
+        renderList();
+      } catch (error) {
+        $("#list").replaceChildren();
+        state.hidden = false;
+        state.textContent = permissionHint(error);
+      }
+    }
+    function renderList() {
+      const query = $("#search").value.trim().toLowerCase();
+      const list = $("#list"), state = $("#list-state");
+      const visible = entries.filter(({ id, data }) => !query || id.toLowerCase().includes(query) || pick(data.title).toLowerCase().includes(query) || pick(data.description).toLowerCase().includes(query));
+      list.replaceChildren();
+      for (const { id, data } of visible) {
+        const expiry = toDate(data.expiresAt);
+        const expired = Boolean(expiry) && expiry.getTime() < Date.now();
+        const row = el("button", { type: "button", class: "row", "aria-current": id === editingId ? "true" : null },
+          el("span", { class: "main" }, id),
+          el("span", { class: "chip" + (expired ? " bad" : data.active === true ? " on" : "") }, expired ? "abgelaufen" : data.active === true ? "aktiv" : "inaktiv"),
+          el("span", { class: "sub" }, pick(data.title) || pick(data.description) || "–"),
+          el("span", { class: "aside" }, expiry ? "bis " + fmt(expiry) : ""));
+        row.addEventListener("click", () => editEntry(id));
+        list.append(el("li", {}, row));
+      }
+      state.hidden = visible.length > 0;
+      if (!visible.length) state.textContent = entries.length ? "Kein Code passt zur Suche." : "Noch keine Codes. Lege rechts den ersten an.";
+    }
+    $("#search").addEventListener("input", renderList);
+    $("#refresh").addEventListener("click", loadCodes);
+
+    function fillEditor(id, data) {
+      editingId = id;
+      const isNew = id === null;
+      $("#editor-title").textContent = isNew ? "Neuer Code" : "Code bearbeiten";
+      $("#f-code").value = id || ""; $("#f-code").readOnly = !isNew; $("#generate").hidden = !isNew;
+      $("#f-active").checked = isNew ? true : data.active === true;
+      const split = v => typeof v === "string" ? [v, v] : [v?.de || "", v?.en || ""];
+      [$("#f-title-de").value, $("#f-title-en").value] = split(data?.title);
+      [$("#f-desc-de").value, $("#f-desc-en").value] = split(data?.description);
+      const expiry = data ? toDate(data.expiresAt) : null;
+      $("#f-expires").value = expiry ? dateToInput(expiry) : "";
+      $("#delete").hidden = isNew; $("#copy-link").hidden = isNew;
+      $("#save").textContent = isNew ? "Code anlegen" : "Änderungen speichern";
+      say(""); renderList();
+    }
+    function resetEditor() { fillEditor(null, null); }
+    function editEntry(id) { const e = entries.find(x => x.id === id); if (e) fillEditor(e.id, e.data); }
+    $("#new").addEventListener("click", () => { resetEditor(); $("#f-code").focus(); });
+    $("#generate-btn").addEventListener("click", () => {
+      const length = Math.min(40, Math.max(4, parseInt($("#gen-length").value, 10) || 8));
+      let code;
+      do { code = randomCode($("#gen-prefix").value.trim(), length); } while (entries.some(e => e.id === code));
+      $("#f-code").value = code; say("");
+    });
+    $("#copy-link").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(REDEEM_BASE + encodeURIComponent(editingId)); say("Link kopiert.", "ok"); }
+      catch { say("Kopieren nicht möglich. Link: " + REDEEM_BASE + encodeURIComponent(editingId), "error"); }
+    });
+    $("#editor").addEventListener("submit", async event => {
+      event.preventDefault();
+      const code = $("#f-code").value.trim();
+      if (!validCode(code)) return say("Ungültiger Code: 3 bis 64 Zeichen, keine Leerzeichen und keine Schrägstriche.", "error");
+      const title = toMap($("#f-title-de").value, $("#f-title-en").value);
+      const description = toMap($("#f-desc-de").value, $("#f-desc-en").value);
+      let expiresAt = null;
+      if ($("#f-expires").value) { const [y, m, d] = $("#f-expires").value.split("-").map(Number); expiresAt = Timestamp.fromDate(new Date(y, m - 1, d, 23, 59, 59)); }
+      const active = $("#f-active").checked, save = $("#save");
+      save.disabled = true; say("Wird gespeichert …");
+      try {
+        const ref = doc(db, "codes", code);
+        if (editingId === null) {
+          if ((await getDoc(ref)).exists()) { say("Diesen Code gibt es schon. Wähle ihn links in der Liste aus, um ihn zu bearbeiten.", "error"); return; }
+          const data = { active };
+          if (title) data.title = title; if (description) data.description = description; if (expiresAt) data.expiresAt = expiresAt;
+          await setDoc(ref, data);
+        } else {
+          await updateDoc(ref, { active, title: title || deleteField(), description: description || deleteField(), expiresAt: expiresAt || deleteField() });
+        }
+        await loadCodes(); editEntry(code); say("Gespeichert.", "ok");
+      } catch (error) { say(permissionHint(error), "error"); }
+      finally { save.disabled = false; }
+    });
+    $("#delete").addEventListener("click", async () => {
+      if (editingId === null || !confirm(`Code „${editingId}“ wirklich löschen?`)) return;
+      try { await deleteDoc(doc(db, "codes", editingId)); await loadCodes(); resetEditor(); say("Code gelöscht.", "ok"); }
+      catch (error) { say(permissionHint(error), "error"); }
+    });
+
+    /* ================= accounts ================= */
+    let accounts = [];      // [{uid, user, profile: {handle, data} | null}]
+    let selectedUid = null;
+
+    function banOf(user) {
+      if (user.banned === true) return { permanent: true, until: null, reason: user.banReason || "" };
+      const until = toDate(user.bannedUntil);
+      if (until && until.getTime() > Date.now()) return { permanent: false, until, reason: user.banReason || "" };
+      return null;
+    }
+    const labelOf = a => a.profile ? "@" + a.profile.handle : (a.user.email || a.user.phone || a.uid);
+    function aSay(message, kind = "") { const e = $("#a-status"); e.textContent = message; e.className = "status" + (kind ? " " + kind : ""); }
+
+    async function loadAccounts() {
+      const state = $("#a-state");
+      state.hidden = false; state.textContent = "Konten werden geladen …";
+      try {
+        const [users, profiles] = await Promise.all([getDocs(collection(db, "users")), getDocs(collection(db, "profiles"))]);
+        const byUid = new Map();
+        profiles.docs.forEach(d => { const data = d.data(); byUid.set(data.uid, { handle: d.id, data }); });
+        accounts = users.docs.map(d => ({ uid: d.id, user: d.data(), profile: byUid.get(d.id) || null }));
+        const known = new Set(accounts.map(a => a.uid));
+        byUid.forEach((profile, uid) => { if (!known.has(uid)) accounts.push({ uid, user: {}, profile }); });
+        accounts.sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+        renderAccounts();
+        if (selectedUid) selectAccount(selectedUid);
+      } catch (error) {
+        $("#a-list").replaceChildren(); state.hidden = false; state.textContent = permissionHint(error);
+      }
+    }
+    function renderAccounts() {
+      const query = $("#a-search").value.trim().toLowerCase();
+      const list = $("#a-list"), state = $("#a-state");
+      const visible = accounts.filter(a => !query || [labelOf(a), a.user.email, a.user.phone, a.uid, a.profile?.data.displayName].some(v => v && String(v).toLowerCase().includes(query)));
+      list.replaceChildren();
+      for (const a of visible) {
+        const ban = banOf(a.user);
+        const chips = el("span", { class: "chips" });
+        if (ban) chips.append(el("span", { class: "chip bad" }, ban.permanent ? "gesperrt" : "gesperrt bis " + fmt(ban.until)));
+        if (a.profile && a.profile.data.verified === true) chips.append(el("span", { class: "chip blue" }, "verifiziert"));
+        const main = el("span", { class: "main" }, labelOf(a));
+        if (a.profile && a.profile.data.verified === true) main.append(badgeSvg());
+        const created = toDate(a.user.createdAt);
+        const row = el("button", { type: "button", class: "row", "aria-current": a.uid === selectedUid ? "true" : null },
+          main, chips, el("span", { class: "sub" }, [a.user.email, a.user.phone].filter(Boolean).join(" · ") || a.uid),
+          el("span", { class: "aside" }, created ? fmt(created) : ""));
+        row.addEventListener("click", () => selectAccount(a.uid));
+        list.append(el("li", {}, row));
+      }
+      state.hidden = visible.length > 0;
+      if (!visible.length) state.textContent = accounts.length ? "Kein Konto passt zur Suche." : "Noch keine Konten.";
+    }
+    $("#a-search").addEventListener("input", renderAccounts);
+    $("#a-refresh").addEventListener("click", loadAccounts);
+
+    function selectAccount(uid) {
+      const a = accounts.find(x => x.uid === uid);
+      if (!a) return;
+      selectedUid = uid;
+      renderAccounts();
+      $("#a-none").hidden = true; $("#a-detail").hidden = false;
+      $("#a-title").textContent = labelOf(a);
+      const created = toDate(a.user.createdAt);
+      const facts = $("#a-facts");
+      facts.replaceChildren();
+      const add = (k, v) => { if (v) facts.append(el("dt", {}, k), el("dd", {}, v)); };
+      add("E-Mail", a.user.email); add("Telefon", a.user.phone);
+      add("Benutzer-ID", a.uid); add("Registriert", created ? fmt(created, true) : "");
+      if (a.profile) { add("Profil", `${SITE}/profile/${a.profile.handle}`); add("Name", a.profile.data.displayName); add("Text", a.profile.data.bio); add("Website", a.profile.data.website); }
+      else add("Profil", "Noch keins angelegt");
+
+      const verified = a.profile && a.profile.data.verified === true;
+      $("#a-verified-text").textContent = !a.profile ? "Es gibt noch kein Profil. Sobald das Konto eins angelegt hat, kannst du es verifizieren."
+        : verified ? "Dieses Profil trägt den blauen Haken." : "Dieses Profil hat keinen blauen Haken.";
+      const verifyBtn = $("#a-verify");
+      verifyBtn.disabled = !a.profile;
+      verifyBtn.textContent = verified ? "Blauen Haken entfernen" : "Verifizieren (blauer Haken)";
+      $("#a-delete-profile").hidden = !a.profile;
+
+      const ban = banOf(a.user);
+      $("#a-ban-box").classList.toggle("bad", Boolean(ban));
+      $("#a-ban-text").textContent = ban
+        ? (ban.permanent ? "Dauerhaft gesperrt." : "Gesperrt bis " + fmt(ban.until, true) + ".") + (ban.reason ? " Grund: " + ban.reason : "")
+        : "Das Konto ist nicht gesperrt.";
+      $("#a-ban-form").hidden = Boolean(ban);
+      $("#a-unban").hidden = !ban;
+      aSay("");
+    }
+    $("#a-duration").addEventListener("change", () => { $("#a-custom-wrap").hidden = $("#a-duration").value !== "custom"; });
+
+    const current = () => accounts.find(x => x.uid === selectedUid);
+    async function runAccountAction(label, task) {
+      const a = current(); if (!a) return;
+      aSay("Wird ausgeführt …");
+      try { await task(a); await loadAccounts(); selectAccount(a.uid); aSay(label, "ok"); }
+      catch (error) { aSay(permissionHint(error), "error"); }
+    }
+    $("#a-verify").addEventListener("click", () => runAccountAction("Gespeichert.", a => {
+      if (!a.profile) throw new Error("Kein Profil");
+      return updateDoc(doc(db, "profiles", a.profile.handle), { verified: a.profile.data.verified !== true });
+    }));
+    $("#a-ban").addEventListener("click", () => {
+      const choice = $("#a-duration").value;
+      const hours = { "1h": 1, "24h": 24, "7d": 168, "30d": 720 }[choice];
+      let until = null;
+      if (hours) until = new Date(Date.now() + hours * 3600000);
+      else if (choice === "custom") {
+        until = $("#a-custom").value ? new Date($("#a-custom").value) : null;
+        if (!until || until.getTime() <= Date.now()) return aSay("Bitte wähle ein Datum in der Zukunft.", "error");
+      }
+      const reason = $("#a-reason").value.trim();
+      const a = current();
+      if (!confirm(`„${labelOf(a)}“ ${until ? "bis " + fmt(until, true) : "dauerhaft"} sperren?`)) return;
+      runAccountAction("Konto gesperrt.", acc => updateDoc(doc(db, "users", acc.uid), {
+        banned: until ? deleteField() : true,
+        bannedUntil: until ? Timestamp.fromDate(until) : deleteField(),
+        banReason: reason || deleteField(),
+        bannedAt: serverTimestamp()
+      }));
+    });
+    $("#a-unban").addEventListener("click", () => runAccountAction("Sperre aufgehoben.", acc => updateDoc(doc(db, "users", acc.uid), {
+      banned: deleteField(), bannedUntil: deleteField(), banReason: deleteField(), bannedAt: deleteField()
+    })));
+    $("#a-delete-profile").addEventListener("click", () => {
+      const a = current();
+      if (!a || !a.profile || !confirm(`Profil „${a.profile.handle}“ wirklich löschen? Der Profilname wird wieder frei.`)) return;
+      runAccountAction("Profil gelöscht.", async acc => {
+        await deleteDoc(doc(db, "profiles", acc.profile.handle));
+        if (acc.user.handle) await updateDoc(doc(db, "users", acc.uid), { handle: deleteField() });
+      });
+    });
+  </script>
+</body>
+</html>
