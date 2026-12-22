@@ -1,5 +1,30 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /priv/
+
+User-agent: GPTBot
+Disallow: /priv/
+
+User-agent: ChatGPT-User
+Disallow: /priv/
+
+User-agent: OAI-SearchBot
+Disallow: /priv/
+
+User-agent: Google-Extended
+Disallow: /priv/
+
+User-agent: ClaudeBot
+Disallow: /priv/
+
+User-agent: CCBot
+Disallow: /priv/
+
+User-agent: Bytespider
+Disallow: /priv/
+
+User-agent: PerplexityBot
+Disallow: /priv/
 
 Sitemap: https://alexgaming.is-a.dev/sitemap.xml
