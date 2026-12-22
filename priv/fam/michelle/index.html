@@ -1,0 +1,951 @@
+<!-- love you <3 -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>alexgamingdev · Gramin</title>
+    <style>
+        :root {
+            --bg-outer: #07070a;
+            --bg-phone: #0d0d12;
+            --surface: #15151d;
+            --surface-soft: #1f1f29;
+            --placeholder: #2b2b36;
+            --placeholder-hi: #393947;
+            --text: #f6f6f9;
+            --muted: #9898a6;
+            --blue: #0095f6;
+            --story-grad: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background:
+                radial-gradient(circle at 18% 15%, rgba(214, 41, 118, 0.18), transparent 45%),
+                radial-gradient(circle at 82% 85%, rgba(79, 91, 213, 0.18), transparent 50%),
+                var(--bg-outer);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .phone {
+            position: relative;
+            width: 100%;
+            max-width: 410px;
+            aspect-ratio: 2011 / 2227;
+            max-height: 92vh;
+            border-radius: 36px;
+            background: var(--bg-phone);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: 0 34px 95px rgba(0, 0, 0, 0.78);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feed-view {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .feed-view::-webkit-scrollbar {
+            display: none;
+        }
+
+        .feed-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.05rem 0.65rem;
+            background: rgba(13, 13, 18, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .brand-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 1.32rem;
+            font-weight: 700;
+            letter-spacing: 0.25px;
+        }
+
+        .stories-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.8rem 1.05rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.32rem;
+            background: none;
+            border: none;
+            color: var(--text);
+            padding: 0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .story-ring {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            padding: 2.5px;
+            background: var(--story-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .story-item:hover .story-ring {
+            transform: scale(1.05);
+        }
+
+        .story-ring.seen {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .story-avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #14141a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-avatar-inner svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .placeholder-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--placeholder);
+            filter: blur(1.5px);
+        }
+
+        .story-name {
+            font-size: 0.7rem;
+            color: var(--text);
+            max-width: 72px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .story-name.muted {
+            color: var(--muted);
+        }
+
+        .blurred-feed {
+            filter: blur(5.5px) grayscale(0.45);
+            opacity: 0.4;
+            pointer-events: none;
+            user-select: none;
+            padding: 0.75rem 0 1.15rem;
+        }
+
+        .ghost-post {
+            margin-bottom: 1rem;
+        }
+
+        .ghost-head {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0 1.05rem 0.6rem;
+        }
+
+        .ghost-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--placeholder-hi);
+        }
+
+        .ghost-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+        }
+
+        .ghost-line {
+            height: 8px;
+            border-radius: 99px;
+            background: var(--placeholder-hi);
+        }
+
+        .ghost-img {
+            width: 100%;
+            aspect-ratio: 2011 / 2227;
+            max-height: 185px;
+            background: linear-gradient(135deg, var(--placeholder), var(--placeholder-hi));
+        }
+
+        .unlocked-post {
+            display: none;
+            flex-direction: column;
+            padding: 0.9rem 0 1.3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            animation: revealPost 0.5s ease forwards;
+        }
+
+        .unlocked-post.active {
+            display: flex;
+        }
+
+        @keyframes revealPost {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.05rem 0.7rem;
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .mini-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #14141a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .mini-avatar svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .post-user-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .profile-link {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .profile-link:hover {
+            text-decoration: underline;
+        }
+
+        .verified-badge {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .verified-badge svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .reopen-story-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 0.3rem 0.7rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .reopen-story-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .text-post-card {
+            margin: 0 1.05rem;
+            padding: 1.25rem 1.15rem;
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .text-post-copy {
+            margin: 0 0 0.75rem 0;
+            font-size: 0.88rem;
+            line-height: 1.62;
+            color: rgba(246, 246, 249, 0.93);
+        }
+
+        .text-post-copy:last-child {
+            margin-bottom: 0;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 1.05rem 0.25rem;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .like-btn.liked {
+            color: #ff3040;
+        }
+
+        .like-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+        }
+
+        .like-btn.liked svg {
+            fill: currentColor;
+        }
+
+        .post-comments {
+            margin-top: 0.45rem;
+            padding: 0 1.05rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .post-comment {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+            font-size: 0.8rem;
+            color: rgba(246, 246, 249, 0.9);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 0.45rem 0.65rem;
+        }
+
+        .comment-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #14141a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .comment-avatar svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .comment-body {
+            line-height: 1.4;
+            min-width: 0;
+            word-break: break-word;
+        }
+
+        .comment-author-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            margin-right: 0.35rem;
+        }
+
+        .comment-form {
+            margin-top: 0.6rem;
+            padding: 0 1.05rem;
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .comment-form input {
+            flex: 1;
+            background: var(--surface-soft);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 0.48rem 0.85rem;
+            color: var(--text);
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .comment-form button {
+            background: var(--blue);
+            border: none;
+            border-radius: 999px;
+            padding: 0 0.88rem;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .story-modal {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: #09090c;
+            display: none;
+            flex-direction: column;
+        }
+
+        .story-modal.open {
+            display: flex;
+        }
+
+        .story-full-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .story-overlay-shade {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.08) 42%, rgba(0, 0, 0, 0.68) 100%);
+            pointer-events: none;
+        }
+
+        .story-top-bar {
+            position: relative;
+            z-index: 3;
+            padding: 0.9rem 0.95rem 0;
+        }
+
+        .story-progress-track {
+            height: 2.5px;
+            width: 100%;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.32);
+            overflow: hidden;
+            margin-bottom: 0.65rem;
+        }
+
+        .story-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+        }
+
+        .story-progress-fill.running {
+            animation: runStory 8s linear forwards;
+        }
+
+        @keyframes runStory {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .story-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .story-author-box {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .story-close-btn {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 0.3rem 0.7rem;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+
+        .story-song-bar {
+            position: relative;
+            z-index: 3;
+            margin-top: auto;
+            padding: 0 1rem 1.15rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .story-song-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.94);
+        }
+
+        .story-song-pill svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <template id="tpl-alex-avatar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" version="1.2" baseProfile="tiny-ps" xml:space="preserve"><title>alexgamingdev Logo</title>
+        <defs><linearGradient id="shadow1" gradientUnits="userSpaceOnUse" x1="595.5" y1="590.5" x2="651.3" y2="626.8"><stop offset="0.05" stop-color="#2a7899"/><stop offset="0.22" stop-color="#2d82a8"/><stop offset="0.42" stop-color="#3189b3"/><stop offset="0.65" stop-color="#3391bb"/><stop offset="0.85" stop-color="#3797c1"/><stop offset="0.95" stop-color="#3797c1"/></linearGradient><linearGradient id="metal1" gradientUnits="userSpaceOnUse" x1="717.3" y1="531.2" x2="610.2" y2="544.2"><stop offset="0.050" stop-color="#777a7a"/><stop offset="0.150" stop-color="#7d807f"/><stop offset="0.250" stop-color="#8a8a89"/><stop offset="0.350" stop-color="#90908e"/><stop offset="0.450" stop-color="#989795"/><stop offset="0.550" stop-color="#a6a6a2"/><stop offset="0.650" stop-color="#b0b0ac"/><stop offset="0.750" stop-color="#b8b8b6"/><stop offset="0.850" stop-color="#c0c0be"/><stop offset="0.950" stop-color="#c2c3c0"/></linearGradient><linearGradient id="metal2" gradientUnits="userSpaceOnUse" x1="710.3" y1="562.1" x2="635.1" y2="541.2"><stop offset="0.050" stop-color="#888784"/><stop offset="0.150" stop-color="#888784"/><stop offset="0.250" stop-color="#888784"/><stop offset="0.350" stop-color="#8f8e8b"/><stop offset="0.450" stop-color="#9c9c9a"/><stop offset="0.550" stop-color="#a3a3a1"/><stop offset="0.650" stop-color="#aaaaa8"/><stop offset="0.750" stop-color="#b9b9b6"/><stop offset="0.850" stop-color="#c0c0bd"/><stop offset="0.950" stop-color="#c0c0bd"/></linearGradient>
+
+        <linearGradient id="tailBase" gradientUnits="userSpaceOnUse" x1="598" y1="620" x2="745" y2="620">
+        <stop offset="0" stop-color="#2d7ca0"/><stop offset="0.08" stop-color="#3085ab"/><stop offset="0.20" stop-color="#2f8ab6"/><stop offset="0.34" stop-color="#3594bd"/><stop offset="0.48" stop-color="#399ac4"/><stop offset="0.62" stop-color="#3e9cc7"/><stop offset="0.76" stop-color="#42a0c7"/><stop offset="0.88" stop-color="#45a6cc"/><stop offset="1" stop-color="#48a8cd"/>
+        </linearGradient>
+
+        <linearGradient id="tailLight" gradientUnits="userSpaceOnUse" x1="640" y1="600" x2="745" y2="690">
+        <stop offset="0" stop-color="#5bbce3" stop-opacity="0"/><stop offset="0.45" stop-color="#5bbce3" stop-opacity="0.12"/><stop offset="0.8" stop-color="#63c3e8" stop-opacity="0.24"/><stop offset="1" stop-color="#63c3e8" stop-opacity="0.22"/>
+        </linearGradient>
+
+        <linearGradient id="tailDepth" gradientUnits="userSpaceOnUse" x1="660" y1="620" x2="715" y2="728">
+        <stop offset="0" stop-color="#1f6485" stop-opacity="0"/><stop offset="0.4" stop-color="#1f6485" stop-opacity="0.12"/><stop offset="0.7" stop-color="#1f6485" stop-opacity="0.18"/><stop offset="1" stop-color="#1b5a7a" stop-opacity="0.32"/>
+        </linearGradient>
+
+        <linearGradient id="seam" gradientUnits="userSpaceOnUse" x1="612" y1="596" x2="700" y2="652">
+        <stop offset="0" stop-color="#1f6a8f" stop-opacity="0.75"/><stop offset="0.6" stop-color="#2380a9" stop-opacity="0.45"/><stop offset="1" stop-color="#2d8fba" stop-opacity="0"/>
+        </linearGradient>
+
+        <linearGradient id="stripeA" gradientUnits="userSpaceOnUse" x1="676" y1="650" x2="732" y2="716">
+        <stop offset="0" stop-color="#3d9fca"/><stop offset="0.5" stop-color="#47abd2"/><stop offset="1" stop-color="#3a9bc6"/>
+        </linearGradient>
+        <linearGradient id="stripeB" gradientUnits="userSpaceOnUse" x1="696" y1="630" x2="742" y2="694">
+        <stop offset="0" stop-color="#3b9dc9"/><stop offset="0.55" stop-color="#4cb0d7"/><stop offset="1" stop-color="#3f9fca"/>
+        </linearGradient>
+        <linearGradient id="tailEdge" gradientUnits="userSpaceOnUse" x1="640" y1="676" x2="700" y2="632">
+        <stop offset="0" stop-color="#1d6283" stop-opacity="0.30"/><stop offset="0.55" stop-color="#1d6283" stop-opacity="0.08"/><stop offset="1" stop-color="#1d6283" stop-opacity="0"/>
+        </linearGradient>
+        </defs>
+        <path fill="#fefffd" fill-rule="evenodd" d="M730.7 773.1C729.5 772.3 723.3 754.9 716.0 732.0C709.8 712.7 703.1 702.7 688.2 690.8C679.7 684.0 657.2 670.0 645.2 664.1L638.3 660.8 L614.8 660.5C584.4 660.2 586.6 661.5 590.3 646.5C593.9 631.4 593.9 631.0 587.7 621.8C578.4 608.1 577.2 591.7 584.2 575.2C585.4 572.5 587.0 568.3 587.8 566.0C592.1 553.4 597.1 546.3 606.6 539.8C612.2 535.9 613.4 534.6 613.8 531.9C614.2 529.7 612.9 528.2 610.2 527.8C604.5 526.9 602.9 525.6 592.0 513.6C588.8 510.1 588.0 509.5 586.6 509.5C584.3 509.5 583.8 510.5 581.5 521.2C580.4 526.5 578.8 533.3 578.0 536.5C577.2 539.7 575.7 546.3 574.7 551.2C573.7 556.2 572.0 564.1 570.9 568.8C569.8 573.4 568.6 579.0 568.2 581.2C567.7 583.5 565.9 591.8 564.1 599.8C562.4 607.7 560.5 616.6 560.0 619.5C559.5 622.4 558.4 627.9 557.5 631.8C552.1 657.4 551.9 658.2 549.2 659.5C546.6 660.7 443.2 660.6 441.3 659.3C439.6 658.2 439.7 655.9 441.5 648.4C444.0 638.0 446.5 626.4 446.5 625.2C446.5 622.9 445.2 620.9 439.0 614.0C435.7 610.3 430.2 604.1 426.9 600.2C412.5 583.7 411.6 582.9 409.4 584.8C408.1 585.9 407.0 588.5 400.0 605.2C397.0 612.4 392.4 623.4 389.6 629.8C386.9 636.1 383.5 644.1 382.1 647.5C378.3 656.8 377.5 658.1 375.2 659.2C373.3 660.2 372.3 660.2 316.8 660.2C285.7 660.2 259.6 660.1 258.9 659.9C256.7 659.3 256.7 657.6 258.7 653.2C259.6 651.0 262.4 644.3 264.9 638.2C270.9 623.6 276.9 609.6 282.5 596.8C285.0 591.0 288.7 582.2 290.8 577.2C292.8 572.2 296.1 564.4 298.0 559.9C300.0 555.4 304.5 544.9 308.0 536.5C311.5 528.1 318.2 512.6 322.8 502.0C327.3 491.4 333.8 476.4 337.0 468.8C340.2 461.1 343.8 452.6 345.0 450.0C346.2 447.4 350.4 437.4 354.5 427.8C390.6 342.5 406.0 307.3 408.3 305.0L409.5 303.8 L460.9 303.3C509.7 302.9 556.5 302.8 642.0 302.8C663.0 302.8 687.1 302.8 695.5 302.8C703.9 302.8 724.5 302.8 741.2 302.8C758.0 302.9 772.4 302.9 773.2 302.9C776.5 302.8 776.6 304.1 773.8 317.0C772.8 321.5 770.5 332.8 768.5 342.0C762.9 368.7 757.8 392.6 752.5 416.8C747.3 440.2 739.8 476.0 738.7 482.5C737.7 488.1 737.9 491.7 739.3 497.3C744.2 517.0 740.7 531.4 727.1 547.4C723.3 551.9 722.4 554.2 719.8 565.8C717.9 574.5 716.4 581.3 711.4 605.3C709.9 612.4 710.1 612.6 717.5 617.4C734.8 628.6 748.9 644.1 754.5 658.3C762.6 678.5 761.8 699.1 752.2 719.0C749.1 725.3 742.1 744.4 736.0 763.2C732.8 772.9 732.2 774.1 730.7 773.1ZM448.5 518.5C450.3 517.3 450.4 516.5 450.5 503.0C450.5 483.7 448.7 484.0 440.9 504.5C436.1 516.9 436.2 516.7 437.2 518.2C438.4 520.1 445.9 520.4 448.5 518.5ZM635.1 434.1C636.7 433.5 637.0 432.6 639.0 422.8C640.7 414.2 644.5 395.9 647.5 381.6C650.5 367.0 650.5 366.8 644.4 358.9C642.4 356.4 638.6 351.4 636.0 348.0C627.3 336.5 626.0 335.0 624.1 335.0C622.0 335.0 621.7 336.2 616.5 361.2C614.0 373.3 611.4 385.3 610.0 390.8C608.9 395.3 602.7 426.5 602.2 430.0C601.8 433.4 602.6 434.2 607.1 434.6C612.5 435.1 633.5 434.7 635.1 434.1Z"/>
+        <path fill="#000000" fill-rule="evenodd" d="M279.7 644.1C278.9 643.3 278.5 644.4 288.5 621.0C292.7 611.2 299.2 595.9 303.0 587.0C312.0 565.8 332.0 519.0 338.7 503.5C348.9 479.5 351.7 473.1 355.5 463.9C357.7 458.7 366.3 438.6 374.7 419.1C383.0 399.7 396.0 369.4 403.5 351.8C411.3 333.3 417.5 319.4 418.1 318.9C419.7 317.5 466.8 317.5 468.4 318.9C469.4 319.7 489.3 345.3 499.6 358.8C503.4 363.8 504.5 365.7 504.5 366.9C504.5 369.4 489.5 440.0 477.0 496.1C474.0 509.6 470.5 525.7 469.3 531.8C468.0 537.8 464.8 552.8 462.2 565.0C453.4 606.6 453.6 605.5 452.3 605.5C451.7 605.5 423.0 572.9 403.1 549.6C393.8 538.6 392.2 536.3 393.4 535.5C393.7 535.3 409.6 535.1 428.6 535.1C447.6 535.0 463.6 534.7 464.0 534.5C465.3 533.8 465.5 531.3 465.8 506.1C465.9 493.3 466.4 466.9 466.8 447.5C467.6 410.9 467.6 403.2 466.8 403.3C465.5 403.4 465.2 404.0 425.4 502.8C421.1 513.4 417.5 521.6 416.9 522.1C416.0 522.9 413.8 523.0 387.5 523.0C366.8 523.0 359.0 523.2 358.6 523.6C357.7 524.5 358.4 525.4 369.0 537.2C388.8 559.5 397.2 569.6 397.4 570.9C397.5 571.7 396.6 574.6 395.3 577.5C393.2 582.6 379.2 615.8 372.5 631.8C368.6 641.0 367.3 643.8 366.4 644.3C365.2 645.1 280.4 644.8 279.7 644.1Z"/>
+        <path fill="url(#tailBase)" fill-rule="evenodd" d="M728.2 720.4C720.2 696.0 702.0 677.8 666.7 658.7C661.8 656.0 654.3 651.9 650.0 649.6L642.3 645.2 L624.9 645.1C610.6 645.0 607.5 644.8 607.0 644.2C606.5 643.7 606.8 641.9 608.2 635.7C610.8 624.6 610.9 625.3 606.2 620.4C597.6 611.6 594.7 604.6 595.1 593.0C595.2 587.6 595.4 586.4 596.5 584.2C598.2 580.8 598.9 581.0 600.4 585.8C602.5 592.2 611.4 603.7 613.7 602.9C615.6 602.1 614.7 599.4 610.7 594.4C604.4 586.6 602.8 581.9 603.1 572.7C603.3 566.9 604.9 562.1 607.4 559.8C608.4 559.0 608.4 559.0 609.2 562.4C609.6 564.4 610.0 566.3 610.0 566.7C610.0 567.9 611.7 571.0 613.7 573.5C614.7 574.8 615.9 576.3 616.4 577.0C617.0 577.7 617.9 578.2 618.9 578.3C619.9 578.4 622.1 579.7 625.7 582.4C629.9 585.6 631.4 586.5 632.7 586.5C634.3 586.5 641.4 583.4 644.0 581.5C644.7 581.0 647.7 579.3 650.5 577.9C653.4 576.4 656.4 574.8 657.2 574.3C658.1 573.9 661.3 572.4 664.4 571.1C669.4 568.9 675.4 565.7 683.0 561.2C684.5 560.3 686.3 558.9 686.9 558.0C687.6 557.0 689.4 555.8 691.7 554.8C695.1 553.2 699.9 550.2 704.7 546.5C706.9 544.8 709.2 544.4 708.8 545.9C708.6 546.4 708.1 548.9 707.5 551.5C707.0 554.1 705.1 563.0 703.3 571.2C698.6 592.5 693.6 616.0 693.5 617.5C693.3 620.2 693.5 620.5 698.4 623.3C728.8 641.2 742.0 657.7 744.6 681.0C745.2 687.4 744.8 695.1 743.5 700.3C741.8 707.0 741.0 707.0 739.8 700.4C736.2 680.3 724.4 664.8 700.8 649.2C689.9 641.9 687.5 641.2 687.5 645.3C687.5 647.3 688.2 647.8 696.2 652.5C711.3 661.5 724.5 674.2 729.6 684.5C735.8 697.1 737.1 711.7 733.2 723.6C731.4 729.2 731.1 728.9 728.2 720.4Z"/>
+        <path fill="url(#tailLight)" fill-rule="evenodd" d="M728.2 720.4C720.2 696.0 702.0 677.8 666.7 658.7C661.8 656.0 654.3 651.9 650.0 649.6L642.3 645.2 L624.9 645.1C610.6 645.0 607.5 644.8 607.0 644.2C606.5 643.7 606.8 641.9 608.2 635.7C610.8 624.6 610.9 625.3 606.2 620.4C597.6 611.6 594.7 604.6 595.1 593.0C595.2 587.6 595.4 586.4 596.5 584.2C598.2 580.8 598.9 581.0 600.4 585.8C602.5 592.2 611.4 603.7 613.7 602.9C615.6 602.1 614.7 599.4 610.7 594.4C604.4 586.6 602.8 581.9 603.1 572.7C603.3 566.9 604.9 562.1 607.4 559.8C608.4 559.0 608.4 559.0 609.2 562.4C609.6 564.4 610.0 566.3 610.0 566.7C610.0 567.9 611.7 571.0 613.7 573.5C614.7 574.8 615.9 576.3 616.4 577.0C617.0 577.7 617.9 578.2 618.9 578.3C619.9 578.4 622.1 579.7 625.7 582.4C629.9 585.6 631.4 586.5 632.7 586.5C634.3 586.5 641.4 583.4 644.0 581.5C644.7 581.0 647.7 579.3 650.5 577.9C653.4 576.4 656.4 574.8 657.2 574.3C658.1 573.9 661.3 572.4 664.4 571.1C669.4 568.9 675.4 565.7 683.0 561.2C684.5 560.3 686.3 558.9 686.9 558.0C687.6 557.0 689.4 555.8 691.7 554.8C695.1 553.2 699.9 550.2 704.7 546.5C706.9 544.8 709.2 544.4 708.8 545.9C708.6 546.4 708.1 548.9 707.5 551.5C707.0 554.1 705.1 563.0 703.3 571.2C698.6 592.5 693.6 616.0 693.5 617.5C693.3 620.2 693.5 620.5 698.4 623.3C728.8 641.2 742.0 657.7 744.6 681.0C745.2 687.4 744.8 695.1 743.5 700.3C741.8 707.0 741.0 707.0 739.8 700.4C736.2 680.3 724.4 664.8 700.8 649.2C689.9 641.9 687.5 641.2 687.5 645.3C687.5 647.3 688.2 647.8 696.2 652.5C711.3 661.5 724.5 674.2 729.6 684.5C735.8 697.1 737.1 711.7 733.2 723.6C731.4 729.2 731.1 728.9 728.2 720.4Z"/>
+        <path fill="url(#tailDepth)" fill-rule="evenodd" d="M728.2 720.4C720.2 696.0 702.0 677.8 666.7 658.7C661.8 656.0 654.3 651.9 650.0 649.6L642.3 645.2 L624.9 645.1C610.6 645.0 607.5 644.8 607.0 644.2C606.5 643.7 606.8 641.9 608.2 635.7C610.8 624.6 610.9 625.3 606.2 620.4C597.6 611.6 594.7 604.6 595.1 593.0C595.2 587.6 595.4 586.4 596.5 584.2C598.2 580.8 598.9 581.0 600.4 585.8C602.5 592.2 611.4 603.7 613.7 602.9C615.6 602.1 614.7 599.4 610.7 594.4C604.4 586.6 602.8 581.9 603.1 572.7C603.3 566.9 604.9 562.1 607.4 559.8C608.4 559.0 608.4 559.0 609.2 562.4C609.6 564.4 610.0 566.3 610.0 566.7C610.0 567.9 611.7 571.0 613.7 573.5C614.7 574.8 615.9 576.3 616.4 577.0C617.0 577.7 617.9 578.2 618.9 578.3C619.9 578.4 622.1 579.7 625.7 582.4C629.9 585.6 631.4 586.5 632.7 586.5C634.3 586.5 641.4 583.4 644.0 581.5C644.7 581.0 647.7 579.3 650.5 577.9C653.4 576.4 656.4 574.8 657.2 574.3C658.1 573.9 661.3 572.4 664.4 571.1C669.4 568.9 675.4 565.7 683.0 561.2C684.5 560.3 686.3 558.9 686.9 558.0C687.6 557.0 689.4 555.8 691.7 554.8C695.1 553.2 699.9 550.2 704.7 546.5C706.9 544.8 709.2 544.4 708.8 545.9C708.6 546.4 708.1 548.9 707.5 551.5C707.0 554.1 705.1 563.0 703.3 571.2C698.6 592.5 693.6 616.0 693.5 617.5C693.3 620.2 693.5 620.5 698.4 623.3C728.8 641.2 742.0 657.7 744.6 681.0C745.2 687.4 744.8 695.1 743.5 700.3C741.8 707.0 741.0 707.0 739.8 700.4C736.2 680.3 724.4 664.8 700.8 649.2C689.9 641.9 687.5 641.2 687.5 645.3C687.5 647.3 688.2 647.8 696.2 652.5C711.3 661.5 724.5 674.2 729.6 684.5C735.8 697.1 737.1 711.7 733.2 723.6C731.4 729.2 731.1 728.9 728.2 720.4Z"/>
+        <path fill="url(#tailEdge)" fill-rule="evenodd" d="M728.2 720.4C720.2 696.0 702.0 677.8 666.7 658.7C661.8 656.0 654.3 651.9 650.0 649.6L642.3 645.2 L624.9 645.1C610.6 645.0 607.5 644.8 607.0 644.2C606.5 643.7 606.8 641.9 608.2 635.7C610.8 624.6 610.9 625.3 606.2 620.4C597.6 611.6 594.7 604.6 595.1 593.0C595.2 587.6 595.4 586.4 596.5 584.2C598.2 580.8 598.9 581.0 600.4 585.8C602.5 592.2 611.4 603.7 613.7 602.9C615.6 602.1 614.7 599.4 610.7 594.4C604.4 586.6 602.8 581.9 603.1 572.7C603.3 566.9 604.9 562.1 607.4 559.8C608.4 559.0 608.4 559.0 609.2 562.4C609.6 564.4 610.0 566.3 610.0 566.7C610.0 567.9 611.7 571.0 613.7 573.5C614.7 574.8 615.9 576.3 616.4 577.0C617.0 577.7 617.9 578.2 618.9 578.3C619.9 578.4 622.1 579.7 625.7 582.4C629.9 585.6 631.4 586.5 632.7 586.5C634.3 586.5 641.4 583.4 644.0 581.5C644.7 581.0 647.7 579.3 650.5 577.9C653.4 576.4 656.4 574.8 657.2 574.3C658.1 573.9 661.3 572.4 664.4 571.1C669.4 568.9 675.4 565.7 683.0 561.2C684.5 560.3 686.3 558.9 686.9 558.0C687.6 557.0 689.4 555.8 691.7 554.8C695.1 553.2 699.9 550.2 704.7 546.5C706.9 544.8 709.2 544.4 708.8 545.9C708.6 546.4 708.1 548.9 707.5 551.5C707.0 554.1 705.1 563.0 703.3 571.2C698.6 592.5 693.6 616.0 693.5 617.5C693.3 620.2 693.5 620.5 698.4 623.3C728.8 641.2 742.0 657.7 744.6 681.0C745.2 687.4 744.8 695.1 743.5 700.3C741.8 707.0 741.0 707.0 739.8 700.4C736.2 680.3 724.4 664.8 700.8 649.2C689.9 641.9 687.5 641.2 687.5 645.3C687.5 647.3 688.2 647.8 696.2 652.5C711.3 661.5 724.5 674.2 729.6 684.5C735.8 697.1 737.1 711.7 733.2 723.6C731.4 729.2 731.1 728.9 728.2 720.4Z"/>
+        <path d="M618.9 604.5 C636.0 614.3 656.9 626.3 679.3 639.6" fill="none" stroke="url(#seam)" stroke-width="3.2" stroke-linecap="round"/>
+        <path fill="#3f9cc8" fill-rule="evenodd" d="M458.5 644.2C458.0 643.6 458.2 641.7 460.0 633.9C461.1 628.6 464.8 611.2 468.2 595.2C471.6 579.3 475.2 562.6 476.2 558.2C477.2 553.9 479.8 541.9 482.0 531.8C484.2 521.6 489.1 498.9 492.9 481.2C496.8 463.6 500.3 447.3 500.7 445.0C501.2 442.7 504.9 425.3 509.0 406.5C513.1 387.7 516.8 370.4 517.3 368.2C518.3 363.2 518.1 362.6 512.7 355.7C510.5 353.0 508.3 350.0 507.7 349.1C507.2 348.2 506.6 347.5 506.4 347.5C506.3 347.5 503.0 343.6 499.3 338.9C495.5 334.1 491.5 329.1 490.3 327.8C485.6 322.2 483.8 318.9 485.3 318.3C487.3 317.5 608.9 318.0 609.5 318.7C610.1 319.5 607.1 334.5 602.0 357.0C601.2 360.4 598.7 371.7 596.5 382.0C594.3 392.3 591.0 408.1 589.0 417.0C587.1 425.9 585.5 433.6 585.5 434.1C585.5 434.6 585.0 435.5 584.5 436.0C583.5 437.0 582.8 437.0 553.8 437.0C521.2 437.0 522.0 436.9 524.1 439.8C525.3 441.4 549.1 467.2 563.6 482.6C567.9 487.1 571.5 491.3 571.7 491.9C571.9 492.4 570.5 499.8 568.6 508.6C566.6 517.2 563.2 532.9 561.0 543.5C558.8 554.1 555.6 568.9 553.9 576.5C552.3 584.1 548.4 602.3 545.2 617.0C541.0 636.7 539.3 643.9 538.6 644.4C537.3 645.4 459.4 645.3 458.5 644.2ZM621.8 572.2C619.5 569.9 623.4 567.4 644.8 557.3C654.6 552.7 666.2 546.4 668.2 544.5C669.1 543.8 670.5 542.9 671.4 542.5C672.3 542.1 673.9 541.1 674.9 540.3C676.0 539.4 678.3 537.9 680.1 536.8C681.9 535.8 685.7 533.1 688.6 531.0C691.6 528.8 695.4 526.1 697.2 525.0C700.3 523.1 710.3 512.7 714.0 507.7C716.2 504.6 717.5 499.7 717.5 494.0C717.5 486.9 716.2 486.1 713.5 491.4C710.0 498.4 695.5 511.5 686.0 516.3C684.5 517.0 681.9 518.5 680.2 519.6C678.5 520.6 676.1 522.0 674.7 522.6C673.4 523.2 670.5 524.6 668.4 525.8C666.3 527.1 662.6 528.8 660.2 529.8C657.7 530.8 650.2 534.2 643.5 537.5C629.6 544.2 628.9 544.5 628.1 544.1C627.7 543.8 628.5 539.5 630.5 530.0C632.2 522.4 633.5 515.6 633.4 514.8C633.2 512.8 631.9 512.6 620.6 512.5L611.9 512.5 L610.1 510.6C605.6 505.8 570.7 467.0 561.6 456.6C559.2 453.9 557.5 451.5 557.6 451.1C557.8 450.3 561.6 450.2 602.6 450.0C636.3 449.8 647.6 449.6 648.0 449.2C648.4 448.8 650.9 438.1 653.6 425.4C656.3 412.7 659.8 396.1 661.5 388.5C667.0 362.8 666.8 364.2 665.9 362.4C665.4 361.5 660.8 355.2 655.5 348.5C635.0 322.3 632.8 319.2 634.1 318.5C635.1 317.8 755.3 317.9 756.5 318.5C758.1 319.3 758.5 316.6 748.0 365.2C745.5 376.8 741.8 394.1 739.8 403.8C737.7 413.4 731.8 441.2 726.5 465.6C721.3 490.0 717.0 510.4 717.0 511.0C717.0 513.6 711.8 520.5 707.2 524.1C705.9 525.2 701.4 529.3 697.4 533.3C688.3 542.2 677.2 549.5 672.8 549.5C672.5 549.5 667.2 552.0 661.0 555.0C654.8 558.1 646.6 561.9 642.8 563.6C638.9 565.3 633.1 567.9 629.9 569.6C624.3 572.4 622.6 572.9 621.8 572.2Z"/>
+        <path fill="url(#shadow1)" fill-rule="evenodd" d="M643.5 644.0C640.7 643.2 638.3 643.1 627.1 643.0L614.0 643.0 L612.2 641.3C610.1 639.5 610.1 639.1 610.7 632.2C611.3 626.6 610.7 625.1 606.0 620.2C597.6 611.6 594.8 604.5 595.1 593.2C595.2 587.5 595.3 587.0 596.5 585.8C598.4 583.7 599.8 584.1 600.7 587.0C602.5 592.2 611.7 603.6 613.7 602.9C615.6 602.1 614.7 599.4 610.7 594.4C604.6 586.8 603.0 582.6 603.0 574.0C603.0 567.6 604.0 564.2 606.2 563.0C607.8 562.1 610.0 564.0 610.0 566.4C610.0 569.5 617.0 578.9 619.0 578.4C620.0 578.1 622.1 579.6 626.5 583.8C628.0 585.2 630.7 587.1 632.4 588.0C634.1 588.8 636.9 590.6 638.7 591.8C640.4 593.1 644.8 595.7 648.6 597.5C661.2 603.9 661.8 605.0 659.1 618.1C657.5 625.8 657.1 626.7 652.8 629.9C648.6 633.1 648.4 634.4 651.0 640.8C652.6 644.6 649.8 645.8 643.5 644.0Z"/>
+        <path fill="url(#stripeA)" fill-rule="evenodd" d="M727.8 715.3C726.9 714.4 724.6 710.6 722.7 706.9C716.1 694.1 711.9 689.0 700.8 680.7C696.9 677.7 691.5 673.5 688.8 671.3C686.0 669.0 682.4 666.5 680.8 665.5C674.3 661.8 672.7 658.9 673.1 651.9C673.6 645.2 675.5 643.7 681.6 645.5C683.6 646.0 685.8 646.9 686.5 647.5C688.7 649.3 696.3 654.2 701.9 657.4C711.4 662.9 717.8 668.4 722.0 674.5C723.0 676.0 725.0 679.0 726.4 681.1C732.5 690.1 734.2 695.6 734.2 706.3L734.2 713.9 L732.8 715.5C730.9 717.4 729.7 717.4 727.8 715.3Z"/>
+        <path fill="url(#stripeB)" fill-rule="evenodd" d="M739.4 691.6C738.7 690.9 736.6 687.2 734.8 683.5C729.4 672.4 726.0 668.5 709.4 654.4C706.9 652.2 702.9 649.2 700.5 647.5C696.4 644.7 693.5 642.0 693.5 641.0C693.5 639.7 698.2 630.9 699.3 630.0C702.8 627.3 706.2 628.7 717.6 637.2C731.4 647.6 740.1 660.6 743.3 675.5C745.7 686.8 743.5 696.0 739.4 691.6Z"/>
+        <path fill="url(#metal1)" fill-rule="evenodd" d="M612.4 572.6C608.4 568.5 606.7 559.6 609.2 556.3C610.5 554.5 617.8 549.4 621.8 547.4C623.1 546.7 625.0 545.5 626.0 544.8C626.9 544.1 628.5 543.3 629.5 543.0C630.4 542.6 636.8 539.7 643.5 536.5C650.2 533.2 657.7 529.8 660.2 528.8C662.6 527.8 666.3 526.1 668.4 524.8C670.5 523.6 673.4 522.2 674.7 521.6C676.1 521.0 678.5 519.6 680.2 518.6C681.9 517.5 684.5 516.0 686.0 515.3C694.1 511.2 708.0 499.2 711.6 493.1C714.7 488.0 715.5 487.5 717.3 489.3C719.9 491.8 718.3 503.1 714.8 508.0C710.8 513.4 700.5 523.8 696.8 526.3C694.5 527.7 690.7 530.5 688.1 532.4C685.6 534.3 682.2 536.6 680.6 537.5C679.0 538.4 676.6 540.0 675.2 541.0C673.9 542.0 672.0 543.3 671.0 543.8C670.0 544.3 668.5 545.3 667.5 546.0C664.9 548.1 654.0 554.0 644.8 558.3C631.1 564.8 626.0 567.5 620.8 571.0C614.8 575.1 614.8 575.1 612.4 572.6Z"/>
+        <path fill="url(#metal2)" fill-rule="evenodd" d="M630.6 586.8C628.5 585.8 620.6 579.7 620.0 578.5C617.8 574.4 621.1 572.1 643.0 562.5C647.3 560.6 655.1 557.0 660.4 554.3C665.8 551.7 671.9 548.9 673.9 548.2C681.0 545.8 688.2 541.2 693.6 535.9C699.5 530.1 705.6 524.4 708.4 522.1C710.9 520.0 719.5 507.9 720.3 505.4C722.0 499.8 725.8 500.6 727.0 506.7C729.5 520.9 719.8 540.4 707.2 546.2C705.2 547.1 703.5 548.1 703.3 548.4C702.6 549.5 695.4 554.1 692.1 555.6C690.3 556.4 687.7 558.2 686.3 559.5C682.9 562.7 670.4 569.7 661.8 573.2C659.4 574.2 656.4 575.7 655.1 576.5C653.7 577.3 651.6 578.5 650.2 579.1C648.9 579.7 646.6 580.9 645.1 581.8C637.8 586.5 633.4 588.0 630.6 586.8Z"/>
+        </svg>
+    </template>
+
+    <template id="tpl-verified-badge">
+        <svg aria-label="Verifiziert" class="x1lliihq x1n2onr6" fill="rgb(0, 149, 246)" height="12" role="img" viewBox="0 0 40 40" width="12"><title>Verifiziert</title><path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z" fill-rule="evenodd"></path><path d="M27.413 14.319 29.667 16.606 18.237 28.106 11.402 21.176 13.646 18.918 18.233 23.499Z" fill="#ffffff"></path></svg>
+    </template>
+
+    <div class="phone">
+        <div class="feed-view" id="feed-view">
+            <div class="feed-topbar">
+                <div class="brand-title">Gramin</div>
+            </div>
+
+            <div class="stories-strip">
+                <button class="story-item" id="open-story-btn" type="button" aria-label="Story von alexgamingdev oeffnen">
+                    <div class="story-ring" id="story-ring">
+                        <div class="story-avatar-inner" data-mount-avatar="alex"></div>
+                    </div>
+                    <span class="story-name">alexgamingdev</span>
+                </button>
+
+                <div class="story-item" aria-hidden="true">
+                    <div class="placeholder-circle"></div>
+                    <span class="story-name muted">...</span>
+                </div>
+                <div class="story-item" aria-hidden="true">
+                    <div class="placeholder-circle"></div>
+                    <span class="story-name muted">...</span>
+                </div>
+                <div class="story-item" aria-hidden="true">
+                    <div class="placeholder-circle"></div>
+                    <span class="story-name muted">...</span>
+                </div>
+            </div>
+
+            <article class="unlocked-post" id="unlocked-post">
+                <div class="post-header">
+                    <div class="post-author">
+                        <a class="mini-avatar" href="https://www.instagram.com/alexgaming.dev/" target="_blank" rel="noopener noreferrer" aria-label="Profil von alexgamingdev">
+                            <span data-mount-avatar="alex"></span>
+                        </a>
+                        <div class="post-user-meta">
+                            <a class="profile-link" href="https://www.instagram.com/alexgaming.dev/" target="_blank" rel="noopener noreferrer">alexgamingdev</a>
+                            <span class="verified-badge" data-mount-verified></span>
+                        </div>
+                    </div>
+
+                    <button class="reopen-story-btn" id="replay-story-btn" type="button">Story erneut</button>
+                </div>
+
+                <div class="text-post-card">
+                    <p class="text-post-copy">
+                        Manchmal vergisst man im Alltag zu sagen, wie wichtig jemand ist.
+                    </p>
+                    <p class="text-post-copy">
+                        Diese kleine Seite soll dich daran erinnern, dass du geschätzt wirst und dass es jemanden gibt, der an dich denkt.
+                    </p>
+                    <p class="text-post-copy">
+                        Du kannst stolz auf dich sein – und ich bin immer für dich da.
+                    </p>
+                </div>
+
+                <div class="post-actions">
+                    <button class="like-btn" id="post-like-btn" type="button" aria-label="Gefaellt mir">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21s-7.5-4.7-9.5-9.2C.9 8.3 3.4 4.5 7.2 4.5c2.1 0 3.7 1.1 4.8 2.5 1.1-1.4 2.7-2.5 4.8-2.5 3.8 0 6.3 3.8 4.7 7.3C19.5 16.3 12 21 12 21z"/>
+                        </svg>
+                        <span id="like-count">1</span>
+                    </button>
+                </div>
+
+                <div class="post-comments" id="post-comments"></div>
+
+                <form class="comment-form" id="post-comment-form">
+                    <input type="text" id="post-comment-input" placeholder="Kommentar schreiben..." autocomplete="off">
+                    <button type="submit">Posten</button>
+                </form>
+            </article>
+
+            <div class="blurred-feed" id="blurred-feed" aria-hidden="true">
+                <div class="ghost-post">
+                    <div class="ghost-head">
+                        <div class="ghost-avatar"></div>
+                        <div class="ghost-lines">
+                            <div class="ghost-line" style="width: 110px;"></div>
+                            <div class="ghost-line" style="width: 70px; opacity: 0.6;"></div>
+                        </div>
+                    </div>
+                    <div class="ghost-img"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="story-modal" id="story-modal" role="dialog" aria-label="Story von alexgamingdev">
+            <img class="story-full-img" src="1000444757.jpg" alt="Story">
+            <div class="story-overlay-shade"></div>
+
+            <div class="story-top-bar">
+                <div class="story-progress-track">
+                    <div class="story-progress-fill" id="story-progress-fill"></div>
+                </div>
+
+                <div class="story-head-row">
+                    <div class="story-author-box">
+                        <a class="mini-avatar" href="https://www.instagram.com/alexgaming.dev/" target="_blank" rel="noopener noreferrer" aria-label="Profil von alexgamingdev">
+                            <span data-mount-avatar="alex"></span>
+                        </a>
+                        <div class="post-user-meta">
+                            <a class="profile-link" href="https://www.instagram.com/alexgaming.dev/" target="_blank" rel="noopener noreferrer">alexgamingdev</a>
+                            <span class="verified-badge" data-mount-verified></span>
+                        </div>
+                    </div>
+
+                    <button class="story-close-btn" id="close-story-btn" type="button">Schliessen</button>
+                </div>
+            </div>
+
+            <div class="story-song-bar">
+                <div class="story-song-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+                    </svg>
+                    <span>A Thousand Years</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-audio" src="michelle.mp3" loop preload="auto"></audio>
+
+    <script>
+        const ALEX_USERNAME = 'alexgamingdev';
+        const ALEX_PROFILE_URL = 'https://www.instagram.com/alexgaming.dev/';
+        const MICHELLE_USERNAME = 'michellle_666l';
+        const MICHELLE_PROFILE_URL = 'https://www.instagram.com/michellle_666l/';
+        const MICHELLE_AVATAR = 'https://scontent-fra3-1.cdninstagram.com/v/t51.2885-19/463736925_1271865247561711_5721150455955768749_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=GF0QpBvvd0g0wYQEAK3FzhkHnGVPbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy45NDYuQzMifQ%3D%3D&_nc_ohc=RArsSnPzoZMQ7kNvwHM9ADC&_nc_oc=Adrp3-4jnP8KFf2J7IHp2IQX2YtW7P6ir2Pzvj1i2PifTqRCtEVv3ycDAZYrQl-Y7H4&_nc_zt=24&_nc_ht=scontent-fra3-1.cdninstagram.com&_nc_ss=7b7a8&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUqJciJgdNXX6zw93GziJD31ze1mR8T4SmnY2YcTRunGA&oe=6B30CD85';
+        const STORAGE_KEY = 'alexgamingdev_michelle_post_comments_v1';
+
+        const alexTpl = document.getElementById('tpl-alex-avatar');
+        const verifiedTpl = document.getElementById('tpl-verified-badge');
+
+        function createAlexSvg() {
+            return alexTpl.content.firstElementChild.cloneNode(true);
+        }
+
+        function createVerifiedSvg() {
+            return verifiedTpl.content.firstElementChild.cloneNode(true);
+        }
+
+        document.querySelectorAll('[data-mount-avatar="alex"]').forEach((el) => {
+            el.replaceChildren(createAlexSvg());
+        });
+
+        document.querySelectorAll('[data-mount-verified]').forEach((el) => {
+            el.replaceChildren(createVerifiedSvg());
+        });
+
+        const openStoryBtn = document.getElementById('open-story-btn');
+        const closeStoryBtn = document.getElementById('close-story-btn');
+        const replayStoryBtn = document.getElementById('replay-story-btn');
+        const storyModal = document.getElementById('story-modal');
+        const storyProgress = document.getElementById('story-progress-fill');
+        const storyRing = document.getElementById('story-ring');
+        const unlockedPost = document.getElementById('unlocked-post');
+        const feedView = document.getElementById('feed-view');
+        const audio = document.getElementById('bg-audio');
+
+        let storyTimer = null;
+        const STORY_DURATION_MS = 8000;
+
+        async function startStoryAudio() {
+            try {
+                if (audio.paused) {
+                    audio.volume = 0.5;
+                    await audio.play();
+                }
+            } catch (_) {}
+        }
+
+        function finishStoryAndShowPost() {
+            clearTimeout(storyTimer);
+            storyProgress.classList.remove('running');
+            storyModal.classList.remove('open');
+            storyRing.classList.add('seen');
+            unlockedPost.classList.add('active');
+            feedView.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startStory() {
+            clearTimeout(storyTimer);
+            storyModal.classList.add('open');
+            storyProgress.classList.remove('running');
+            void storyProgress.offsetWidth;
+            storyProgress.classList.add('running');
+            startStoryAudio();
+
+            storyTimer = setTimeout(() => {
+                finishStoryAndShowPost();
+            }, STORY_DURATION_MS);
+        }
+
+        openStoryBtn.addEventListener('click', startStory);
+        replayStoryBtn.addEventListener('click', startStory);
+        closeStoryBtn.addEventListener('click', finishStoryAndShowPost);
+
+        const postLikeBtn = document.getElementById('post-like-btn');
+        const likeCount = document.getElementById('like-count');
+        let likes = 1;
+
+        postLikeBtn.addEventListener('click', () => {
+            const isLiked = postLikeBtn.classList.toggle('liked');
+            likes += isLiked ? 1 : -1;
+            likeCount.textContent = String(likes);
+        });
+
+        const postComments = document.getElementById('post-comments');
+        const postCommentForm = document.getElementById('post-comment-form');
+        const postCommentInput = document.getElementById('post-comment-input');
+
+        const INITIAL_COMMENT = {
+            author: ALEX_USERNAME,
+            profileUrl: ALEX_PROFILE_URL,
+            verified: true,
+            text: 'Schön, dass es dich gibt.'
+        };
+
+        function createAvatarNode(author, profileUrl) {
+            const link = document.createElement('a');
+            link.className = 'comment-avatar';
+            link.href = profileUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.setAttribute('aria-label', `Profil von ${author}`);
+
+            if (author === ALEX_USERNAME) {
+                link.appendChild(createAlexSvg());
+            } else {
+                const img = document.createElement('img');
+                img.src = MICHELLE_AVATAR;
+                img.alt = author;
+                img.addEventListener('error', () => {
+                    img.remove();
+                    link.appendChild(createAlexSvg());
+                }, { once: true });
+                link.appendChild(img);
+            }
+
+            return link;
+        }
+
+        function renderComment(item) {
+            const row = document.createElement('div');
+            row.className = 'post-comment';
+
+            row.appendChild(createAvatarNode(item.author, item.profileUrl));
+
+            const body = document.createElement('div');
+            body.className = 'comment-body';
+
+            const authorSpan = document.createElement('span');
+            authorSpan.className = 'comment-author-row';
+
+            const authorLink = document.createElement('a');
+            authorLink.className = 'profile-link';
+            authorLink.href = item.profileUrl;
+            authorLink.target = '_blank';
+            authorLink.rel = 'noopener noreferrer';
+            authorLink.textContent = item.author;
+            authorSpan.appendChild(authorLink);
+
+            if (item.verified) {
+                const badge = document.createElement('span');
+                badge.className = 'verified-badge';
+                badge.appendChild(createVerifiedSvg());
+                authorSpan.appendChild(badge);
+            }
+
+            body.appendChild(authorSpan);
+            body.appendChild(document.createTextNode(item.text));
+            row.appendChild(body);
+
+            return row;
+        }
+
+        function loadSavedComments() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveComments(comments) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+            } catch (_) {}
+        }
+
+        function renderAllComments() {
+            postComments.replaceChildren();
+            postComments.appendChild(renderComment(INITIAL_COMMENT));
+            const saved = loadSavedComments();
+            saved.forEach((entry) => {
+                postComments.appendChild(renderComment({
+                    author: MICHELLE_USERNAME,
+                    profileUrl: MICHELLE_PROFILE_URL,
+                    verified: false,
+                    text: entry.text
+                }));
+            });
+        }
+
+        renderAllComments();
+
+        postCommentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = postCommentInput.value.trim();
+            if (!val) return;
+
+            const currentSaved = loadSavedComments();
+            currentSaved.push({
+                author: MICHELLE_USERNAME,
+                text: val,
+                createdAt: Date.now()
+            });
+            saveComments(currentSaved);
+
+            postComments.appendChild(renderComment({
+                author: MICHELLE_USERNAME,
+                profileUrl: MICHELLE_PROFILE_URL,
+                verified: false,
+                text: val
+            }));
+
+            postCommentInput.value = '';
+        });
+    </script>
+</body>
+</html>
