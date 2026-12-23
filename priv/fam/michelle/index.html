@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="michelle-chunk-backend" content="https://michelle.alexhuertgen5413.workers.dev">
     <title>alexgamingdev · Gramin</title>
     <style>
         :root {
@@ -42,7 +43,7 @@
         .phone {
             position: relative;
             width: 100%;
-            max-width: 410px;
+            max-width: 620px;
             aspect-ratio: 2011 / 2227;
             max-height: 92vh;
             border-radius: 36px;
@@ -234,12 +235,14 @@
             align-items: center;
             justify-content: space-between;
             padding: 0 1.05rem 0.7rem;
+            gap: 0.5rem;
         }
 
         .post-author {
             display: flex;
             align-items: center;
             gap: 0.55rem;
+            min-width: 0;
         }
 
         .mini-avatar {
@@ -252,12 +255,20 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            position: relative;
         }
 
-        .mini-avatar svg {
+        .mini-avatar svg,
+        .mini-avatar img {
             width: 100%;
             height: 100%;
             display: block;
+            object-fit: cover;
+        }
+
+        .mini-avatar-fallback {
+            font-size: 0.9rem;
+            line-height: 1;
         }
 
         .post-user-meta {
@@ -266,11 +277,15 @@
             gap: 0.3rem;
             font-size: 0.86rem;
             font-weight: 600;
+            min-width: 0;
         }
 
         .profile-link {
             color: inherit;
             text-decoration: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .profile-link:hover {
@@ -292,7 +307,8 @@
             display: block;
         }
 
-        .reopen-story-btn {
+        .reopen-story-btn,
+        .original-link-btn {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: var(--text);
@@ -300,10 +316,13 @@
             padding: 0.3rem 0.7rem;
             font-size: 0.7rem;
             cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
             transition: background 0.2s ease;
         }
 
-        .reopen-story-btn:hover {
+        .reopen-story-btn:hover,
+        .original-link-btn:hover {
             background: rgba(255, 255, 255, 0.15);
         }
 
@@ -324,6 +343,129 @@
 
         .text-post-copy:last-child {
             margin-bottom: 0;
+        }
+
+        /* Video Post mit Schutz-Overlay */
+        .video-post-wrap {
+            position: relative;
+            margin: 0 1.05rem;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #09090c;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .protected-video {
+            width: 100%;
+            display: block;
+            max-height: 620px;
+            aspect-ratio: 9 / 16;
+            object-fit: contain;
+            background: #000000;
+            pointer-events: none;
+        }
+
+        .video-post-wrap:fullscreen {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            display: grid;
+            place-items: center;
+            background: #000;
+        }
+
+        .video-post-wrap:fullscreen .protected-video {
+            width: auto;
+            height: calc(100vh - 50px);
+            max-height: none;
+            aspect-ratio: auto;
+            object-fit: contain;
+        }
+
+        .media-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: transparent;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .video-loading-state {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.15);
+            font-size: 0.78rem;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .video-loading-state.hidden {
+            opacity: 0;
+        }
+
+        .video-controls-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.7rem;
+            background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+        }
+
+        .video-ctrl-btn {
+            background: rgba(15, 15, 22, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            padding: 9px;
+            display: inline-grid;
+            place-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .video-ctrl-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .video-caption {
+            padding: 0.55rem 1.05rem 0;
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .video-caption a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .video-caption a:hover {
+            text-decoration: underline;
         }
 
         .post-actions {
@@ -470,12 +612,26 @@
             height: 100%;
             object-fit: cover;
             z-index: 0;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+
+        .story-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
         .story-overlay-shade {
             position: absolute;
             inset: 0;
-            z-index: 1;
+            z-index: 2;
             background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.08) 42%, rgba(0, 0, 0, 0.68) 100%);
             pointer-events: none;
         }
@@ -532,6 +688,31 @@
             cursor: pointer;
         }
 
+        .story-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .story-fullscreen-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .story-fullscreen-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
         .story-song-bar {
             position: relative;
             z-index: 3;
@@ -561,38 +742,26 @@
             flex-shrink: 0;
             fill: currentColor;
         }
+
+        .protected-media {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
     </style>
 </head>
 <body>
     <template id="tpl-alex-avatar">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" version="1.2" baseProfile="tiny-ps" xml:space="preserve"><title>alexgamingdev Logo</title>
         <defs><linearGradient id="shadow1" gradientUnits="userSpaceOnUse" x1="595.5" y1="590.5" x2="651.3" y2="626.8"><stop offset="0.05" stop-color="#2a7899"/><stop offset="0.22" stop-color="#2d82a8"/><stop offset="0.42" stop-color="#3189b3"/><stop offset="0.65" stop-color="#3391bb"/><stop offset="0.85" stop-color="#3797c1"/><stop offset="0.95" stop-color="#3797c1"/></linearGradient><linearGradient id="metal1" gradientUnits="userSpaceOnUse" x1="717.3" y1="531.2" x2="610.2" y2="544.2"><stop offset="0.050" stop-color="#777a7a"/><stop offset="0.150" stop-color="#7d807f"/><stop offset="0.250" stop-color="#8a8a89"/><stop offset="0.350" stop-color="#90908e"/><stop offset="0.450" stop-color="#989795"/><stop offset="0.550" stop-color="#a6a6a2"/><stop offset="0.650" stop-color="#b0b0ac"/><stop offset="0.750" stop-color="#b8b8b6"/><stop offset="0.850" stop-color="#c0c0be"/><stop offset="0.950" stop-color="#c2c3c0"/></linearGradient><linearGradient id="metal2" gradientUnits="userSpaceOnUse" x1="710.3" y1="562.1" x2="635.1" y2="541.2"><stop offset="0.050" stop-color="#888784"/><stop offset="0.150" stop-color="#888784"/><stop offset="0.250" stop-color="#888784"/><stop offset="0.350" stop-color="#8f8e8b"/><stop offset="0.450" stop-color="#9c9c9a"/><stop offset="0.550" stop-color="#a3a3a1"/><stop offset="0.650" stop-color="#aaaaa8"/><stop offset="0.750" stop-color="#b9b9b6"/><stop offset="0.850" stop-color="#c0c0bd"/><stop offset="0.950" stop-color="#c0c0bd"/></linearGradient>
-
-        <linearGradient id="tailBase" gradientUnits="userSpaceOnUse" x1="598" y1="620" x2="745" y2="620">
-        <stop offset="0" stop-color="#2d7ca0"/><stop offset="0.08" stop-color="#3085ab"/><stop offset="0.20" stop-color="#2f8ab6"/><stop offset="0.34" stop-color="#3594bd"/><stop offset="0.48" stop-color="#399ac4"/><stop offset="0.62" stop-color="#3e9cc7"/><stop offset="0.76" stop-color="#42a0c7"/><stop offset="0.88" stop-color="#45a6cc"/><stop offset="1" stop-color="#48a8cd"/>
-        </linearGradient>
-
-        <linearGradient id="tailLight" gradientUnits="userSpaceOnUse" x1="640" y1="600" x2="745" y2="690">
-        <stop offset="0" stop-color="#5bbce3" stop-opacity="0"/><stop offset="0.45" stop-color="#5bbce3" stop-opacity="0.12"/><stop offset="0.8" stop-color="#63c3e8" stop-opacity="0.24"/><stop offset="1" stop-color="#63c3e8" stop-opacity="0.22"/>
-        </linearGradient>
-
-        <linearGradient id="tailDepth" gradientUnits="userSpaceOnUse" x1="660" y1="620" x2="715" y2="728">
-        <stop offset="0" stop-color="#1f6485" stop-opacity="0"/><stop offset="0.4" stop-color="#1f6485" stop-opacity="0.12"/><stop offset="0.7" stop-color="#1f6485" stop-opacity="0.18"/><stop offset="1" stop-color="#1b5a7a" stop-opacity="0.32"/>
-        </linearGradient>
-
-        <linearGradient id="seam" gradientUnits="userSpaceOnUse" x1="612" y1="596" x2="700" y2="652">
-        <stop offset="0" stop-color="#1f6a8f" stop-opacity="0.75"/><stop offset="0.6" stop-color="#2380a9" stop-opacity="0.45"/><stop offset="1" stop-color="#2d8fba" stop-opacity="0"/>
-        </linearGradient>
-
-        <linearGradient id="stripeA" gradientUnits="userSpaceOnUse" x1="676" y1="650" x2="732" y2="716">
-        <stop offset="0" stop-color="#3d9fca"/><stop offset="0.5" stop-color="#47abd2"/><stop offset="1" stop-color="#3a9bc6"/>
-        </linearGradient>
-        <linearGradient id="stripeB" gradientUnits="userSpaceOnUse" x1="696" y1="630" x2="742" y2="694">
-        <stop offset="0" stop-color="#3b9dc9"/><stop offset="0.55" stop-color="#4cb0d7"/><stop offset="1" stop-color="#3f9fca"/>
-        </linearGradient>
-        <linearGradient id="tailEdge" gradientUnits="userSpaceOnUse" x1="640" y1="676" x2="700" y2="632">
-        <stop offset="0" stop-color="#1d6283" stop-opacity="0.30"/><stop offset="0.55" stop-color="#1d6283" stop-opacity="0.08"/><stop offset="1" stop-color="#1d6283" stop-opacity="0"/>
-        </linearGradient>
+        <linearGradient id="tailBase" gradientUnits="userSpaceOnUse" x1="598" y1="620" x2="745" y2="620"><stop offset="0" stop-color="#2d7ca0"/><stop offset="0.08" stop-color="#3085ab"/><stop offset="0.20" stop-color="#2f8ab6"/><stop offset="0.34" stop-color="#3594bd"/><stop offset="0.48" stop-color="#399ac4"/><stop offset="0.62" stop-color="#3e9cc7"/><stop offset="0.76" stop-color="#42a0c7"/><stop offset="0.88" stop-color="#45a6cc"/><stop offset="1" stop-color="#48a8cd"/></linearGradient>
+        <linearGradient id="tailLight" gradientUnits="userSpaceOnUse" x1="640" y1="600" x2="745" y2="690"><stop offset="0" stop-color="#5bbce3" stop-opacity="0"/><stop offset="0.45" stop-color="#5bbce3" stop-opacity="0.12"/><stop offset="0.8" stop-color="#63c3e8" stop-opacity="0.24"/><stop offset="1" stop-color="#63c3e8" stop-opacity="0.22"/></linearGradient>
+        <linearGradient id="tailDepth" gradientUnits="userSpaceOnUse" x1="660" y1="620" x2="715" y2="728"><stop offset="0" stop-color="#1f6485" stop-opacity="0"/><stop offset="0.4" stop-color="#1f6485" stop-opacity="0.12"/><stop offset="0.7" stop-color="#1f6485" stop-opacity="0.18"/><stop offset="1" stop-color="#1b5a7a" stop-opacity="0.32"/></linearGradient>
+        <linearGradient id="seam" gradientUnits="userSpaceOnUse" x1="612" y1="596" x2="700" y2="652"><stop offset="0" stop-color="#1f6a8f" stop-opacity="0.75"/><stop offset="0.6" stop-color="#2380a9" stop-opacity="0.45"/><stop offset="1" stop-color="#2d8fba" stop-opacity="0"/></linearGradient>
+        <linearGradient id="stripeA" gradientUnits="userSpaceOnUse" x1="676" y1="650" x2="732" y2="716"><stop offset="0" stop-color="#3d9fca"/><stop offset="0.5" stop-color="#47abd2"/><stop offset="1" stop-color="#3a9bc6"/></linearGradient>
+        <linearGradient id="stripeB" gradientUnits="userSpaceOnUse" x1="696" y1="630" x2="742" y2="694"><stop offset="0" stop-color="#3b9dc9"/><stop offset="0.55" stop-color="#4cb0d7"/><stop offset="1" stop-color="#3f9fca"/></linearGradient>
+        <linearGradient id="tailEdge" gradientUnits="userSpaceOnUse" x1="640" y1="676" x2="700" y2="632"><stop offset="0" stop-color="#1d6283" stop-opacity="0.30"/><stop offset="0.55" stop-color="#1d6283" stop-opacity="0.08"/><stop offset="1" stop-color="#1d6283" stop-opacity="0"/></linearGradient>
         </defs>
         <path fill="#fefffd" fill-rule="evenodd" d="M730.7 773.1C729.5 772.3 723.3 754.9 716.0 732.0C709.8 712.7 703.1 702.7 688.2 690.8C679.7 684.0 657.2 670.0 645.2 664.1L638.3 660.8 L614.8 660.5C584.4 660.2 586.6 661.5 590.3 646.5C593.9 631.4 593.9 631.0 587.7 621.8C578.4 608.1 577.2 591.7 584.2 575.2C585.4 572.5 587.0 568.3 587.8 566.0C592.1 553.4 597.1 546.3 606.6 539.8C612.2 535.9 613.4 534.6 613.8 531.9C614.2 529.7 612.9 528.2 610.2 527.8C604.5 526.9 602.9 525.6 592.0 513.6C588.8 510.1 588.0 509.5 586.6 509.5C584.3 509.5 583.8 510.5 581.5 521.2C580.4 526.5 578.8 533.3 578.0 536.5C577.2 539.7 575.7 546.3 574.7 551.2C573.7 556.2 572.0 564.1 570.9 568.8C569.8 573.4 568.6 579.0 568.2 581.2C567.7 583.5 565.9 591.8 564.1 599.8C562.4 607.7 560.5 616.6 560.0 619.5C559.5 622.4 558.4 627.9 557.5 631.8C552.1 657.4 551.9 658.2 549.2 659.5C546.6 660.7 443.2 660.6 441.3 659.3C439.6 658.2 439.7 655.9 441.5 648.4C444.0 638.0 446.5 626.4 446.5 625.2C446.5 622.9 445.2 620.9 439.0 614.0C435.7 610.3 430.2 604.1 426.9 600.2C412.5 583.7 411.6 582.9 409.4 584.8C408.1 585.9 407.0 588.5 400.0 605.2C397.0 612.4 392.4 623.4 389.6 629.8C386.9 636.1 383.5 644.1 382.1 647.5C378.3 656.8 377.5 658.1 375.2 659.2C373.3 660.2 372.3 660.2 316.8 660.2C285.7 660.2 259.6 660.1 258.9 659.9C256.7 659.3 256.7 657.6 258.7 653.2C259.6 651.0 262.4 644.3 264.9 638.2C270.9 623.6 276.9 609.6 282.5 596.8C285.0 591.0 288.7 582.2 290.8 577.2C292.8 572.2 296.1 564.4 298.0 559.9C300.0 555.4 304.5 544.9 308.0 536.5C311.5 528.1 318.2 512.6 322.8 502.0C327.3 491.4 333.8 476.4 337.0 468.8C340.2 461.1 343.8 452.6 345.0 450.0C346.2 447.4 350.4 437.4 354.5 427.8C390.6 342.5 406.0 307.3 408.3 305.0L409.5 303.8 L460.9 303.3C509.7 302.9 556.5 302.8 642.0 302.8C663.0 302.8 687.1 302.8 695.5 302.8C703.9 302.8 724.5 302.8 741.2 302.8C758.0 302.9 772.4 302.9 773.2 302.9C776.5 302.8 776.6 304.1 773.8 317.0C772.8 321.5 770.5 332.8 768.5 342.0C762.9 368.7 757.8 392.6 752.5 416.8C747.3 440.2 739.8 476.0 738.7 482.5C737.7 488.1 737.9 491.7 739.3 497.3C744.2 517.0 740.7 531.4 727.1 547.4C723.3 551.9 722.4 554.2 719.8 565.8C717.9 574.5 716.4 581.3 711.4 605.3C709.9 612.4 710.1 612.6 717.5 617.4C734.8 628.6 748.9 644.1 754.5 658.3C762.6 678.5 761.8 699.1 752.2 719.0C749.1 725.3 742.1 744.4 736.0 763.2C732.8 772.9 732.2 774.1 730.7 773.1ZM448.5 518.5C450.3 517.3 450.4 516.5 450.5 503.0C450.5 483.7 448.7 484.0 440.9 504.5C436.1 516.9 436.2 516.7 437.2 518.2C438.4 520.1 445.9 520.4 448.5 518.5ZM635.1 434.1C636.7 433.5 637.0 432.6 639.0 422.8C640.7 414.2 644.5 395.9 647.5 381.6C650.5 367.0 650.5 366.8 644.4 358.9C642.4 356.4 638.6 351.4 636.0 348.0C627.3 336.5 626.0 335.0 624.1 335.0C622.0 335.0 621.7 336.2 616.5 361.2C614.0 373.3 611.4 385.3 610.0 390.8C608.9 395.3 602.7 426.5 602.2 430.0C601.8 433.4 602.6 434.2 607.1 434.6C612.5 435.1 633.5 434.7 635.1 434.1Z"/>
         <path fill="#000000" fill-rule="evenodd" d="M279.7 644.1C278.9 643.3 278.5 644.4 288.5 621.0C292.7 611.2 299.2 595.9 303.0 587.0C312.0 565.8 332.0 519.0 338.7 503.5C348.9 479.5 351.7 473.1 355.5 463.9C357.7 458.7 366.3 438.6 374.7 419.1C383.0 399.7 396.0 369.4 403.5 351.8C411.3 333.3 417.5 319.4 418.1 318.9C419.7 317.5 466.8 317.5 468.4 318.9C469.4 319.7 489.3 345.3 499.6 358.8C503.4 363.8 504.5 365.7 504.5 366.9C504.5 369.4 489.5 440.0 477.0 496.1C474.0 509.6 470.5 525.7 469.3 531.8C468.0 537.8 464.8 552.8 462.2 565.0C453.4 606.6 453.6 605.5 452.3 605.5C451.7 605.5 423.0 572.9 403.1 549.6C393.8 538.6 392.2 536.3 393.4 535.5C393.7 535.3 409.6 535.1 428.6 535.1C447.6 535.0 463.6 534.7 464.0 534.5C465.3 533.8 465.5 531.3 465.8 506.1C465.9 493.3 466.4 466.9 466.8 447.5C467.6 410.9 467.6 403.2 466.8 403.3C465.5 403.4 465.2 404.0 425.4 502.8C421.1 513.4 417.5 521.6 416.9 522.1C416.0 522.9 413.8 523.0 387.5 523.0C366.8 523.0 359.0 523.2 358.6 523.6C357.7 524.5 358.4 525.4 369.0 537.2C388.8 559.5 397.2 569.6 397.4 570.9C397.5 571.7 396.6 574.6 395.3 577.5C393.2 582.6 379.2 615.8 372.5 631.8C368.6 641.0 367.3 643.8 366.4 644.3C365.2 645.1 280.4 644.8 279.7 644.1Z"/>
@@ -642,6 +811,7 @@
                 </div>
             </div>
 
+            <!-- Erster Post: alexgamingdev -->
             <article class="unlocked-post" id="unlocked-post">
                 <div class="post-header">
                     <div class="post-author">
@@ -686,6 +856,60 @@
                 </form>
             </article>
 
+            <!-- Zweiter Post: bloomthroughit1 -->
+            <article class="unlocked-post" id="unlocked-post-2">
+                <div class="post-header">
+                    <div class="post-author">
+                        <a class="mini-avatar protected-media" href="https://www.instagram.com/bloomthroughit1/?g=5" target="_blank" rel="noopener noreferrer" aria-label="bloomthroughit1 auf Instagram">
+                            <img class="protected-media" id="bloom-avatar-img" src="https://scontent-fra3-1.cdninstagram.com/v/t51.82787-19/780127523_18091267784192640_3855334504374416056_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=GCPNfy6AMtCF6UVAALgyiydO5oA1bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=gyjYvr7vxcIQ7kNvwEarYDf&_nc_oc=AdqBm9LKTH7Rn-bIFY97ehWM7h_PKWi-J-imCWTBwBEqZrU6CIFmwFlM4I3oFcHHqTA&_nc_zt=24&_nc_ht=scontent-fra3-1.cdninstagram.com&_nc_gid=BA5pjgheIOPQs7op3S39zA&_nc_ss=7b7a8&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQVTgOTl2h-mvNHv8IYMg0TyALrUVOR7n074BDHEq-_mpA&oe=6B30E39F" alt="bloomthroughit1" draggable="false">
+                        </a>
+                        <div class="post-user-meta">
+                            <a class="profile-link" href="https://www.instagram.com/bloomthroughit1/?g=5" target="_blank" rel="noopener noreferrer">bloomthroughit1</a>
+                            <span class="verified-badge" data-mount-verified></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-post-wrap protected-media">
+                    <video
+                        id="post-video"
+                        class="protected-video"
+                        playsinline
+                        loop
+                        preload="metadata"
+                        controlsList="nodownload noplaybackrate"
+                        disablePictureInPicture
+                        disableRemotePlayback
+                    ></video>
+                    <div class="video-loading-state" id="video-loading-state">Video wird geladen…</div>
+                    <div class="media-shield" id="video-shield" title="Video abspielen / pausieren"></div>
+                    <div class="video-controls-bar">
+                        <button type="button" class="video-ctrl-btn" id="video-play-btn" aria-label="Video abspielen">
+                            <svg id="video-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <button type="button" class="video-ctrl-btn" id="video-mute-btn" aria-label="Ton ausschalten">
+                            <svg id="video-mute-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                        </button>
+                        <button type="button" class="video-ctrl-btn" id="video-fullscreen-btn" aria-label="Vollbild öffnen">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm14 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="video-caption">
+                    <a href="https://www.instagram.com/bloomthroughit1/?g=5" target="_blank" rel="noopener noreferrer">Auf Instagram ansehen →</a>
+                </div>
+
+                <div class="post-actions">
+                    <button class="like-btn" id="post-like-btn-2" type="button" aria-label="Gefaellt mir">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21s-7.5-4.7-9.5-9.2C.9 8.3 3.4 4.5 7.2 4.5c2.1 0 3.7 1.1 4.8 2.5 1.1-1.4 2.7-2.5 4.8-2.5 3.8 0 6.3 3.8 4.7 7.3C19.5 16.3 12 21 12 21z"/>
+                        </svg>
+                        <span id="like-count-2">1</span>
+                    </button>
+                </div>
+            </article>
+
             <div class="blurred-feed" id="blurred-feed" aria-hidden="true">
                 <div class="ghost-post">
                     <div class="ghost-head">
@@ -701,7 +925,8 @@
         </div>
 
         <div class="story-modal" id="story-modal" role="dialog" aria-label="Story von alexgamingdev">
-            <img class="story-full-img" src="1000444757.jpg" alt="Story">
+            <img class="story-full-img protected-media" id="story-img" alt="Story" draggable="false">
+            <div class="story-shield" id="story-shield"></div>
             <div class="story-overlay-shade"></div>
 
             <div class="story-top-bar">
@@ -720,7 +945,12 @@
                         </div>
                     </div>
 
-                    <button class="story-close-btn" id="close-story-btn" type="button">Schliessen</button>
+                    <div class="story-actions">
+                        <button class="story-fullscreen-btn" id="story-fullscreen-btn" type="button" aria-label="Story im Vollbild öffnen">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm14 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                        </button>
+                        <button class="story-close-btn" id="close-story-btn" type="button">Schliessen</button>
+                    </div>
                 </div>
             </div>
 
@@ -735,7 +965,7 @@
         </div>
     </div>
 
-    <audio id="bg-audio" src="michelle.mp3" loop preload="auto"></audio>
+    <audio id="bg-audio" loop preload="metadata"></audio>
 
     <script>
         const ALEX_USERNAME = 'alexgamingdev';
@@ -745,6 +975,81 @@
         const MICHELLE_AVATAR = 'https://scontent-fra3-1.cdninstagram.com/v/t51.2885-19/463736925_1271865247561711_5721150455955768749_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=GF0QpBvvd0g0wYQEAK3FzhkHnGVPbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy45NDYuQzMifQ%3D%3D&_nc_ohc=RArsSnPzoZMQ7kNvwHM9ADC&_nc_oc=Adrp3-4jnP8KFf2J7IHp2IQX2YtW7P6ir2Pzvj1i2PifTqRCtEVv3ycDAZYrQl-Y7H4&_nc_zt=24&_nc_ht=scontent-fra3-1.cdninstagram.com&_nc_ss=7b7a8&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUqJciJgdNXX6zw93GziJD31ze1mR8T4SmnY2YcTRunGA&oe=6B30CD85';
         const STORAGE_KEY = 'alexgamingdev_michelle_post_comments_v1';
 
+        /* Rechtsklick & Ziehen auf allen Medien / Schutz-Overlays blockieren */
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('img, video, .media-shield, .story-shield, .protected-media')) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('dragstart', (e) => {
+            if (e.target.closest('img, video, .protected-media')) {
+                e.preventDefault();
+            }
+        });
+
+        /* Medien über Blob laden & URL sofort revoken (erschwert direktes Speichern / Kopieren) */
+        async function loadAsEphemeralBlob(el, url, fallbackUrl = null) {
+            try {
+                if (el.tagName === 'VIDEO') {
+                    el.src = fallbackUrl || url;
+                    el.load();
+                    return;
+                }
+
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const blob = await res.blob();
+                const objUrl = URL.createObjectURL(blob);
+
+                el.addEventListener('load', () => {
+                    setTimeout(() => URL.revokeObjectURL(objUrl), 150);
+                }, { once: true });
+                el.src = objUrl;
+            } catch (_) {
+                if (fallbackUrl) {
+                    el.src = fallbackUrl;
+                    el.load();
+                }
+            }
+        }
+
+        const storyImg = document.getElementById('story-img');
+        const postVideo = document.getElementById('post-video');
+        const videoLoadingState = document.getElementById('video-loading-state');
+
+        loadAsEphemeralBlob(storyImg, '1000444757.jpg', '1000444757.jpg');
+
+        postVideo.addEventListener('loadeddata', () => {
+            videoLoadingState.textContent = '';
+            videoLoadingState.classList.add('hidden');
+        }, { once: true });
+        postVideo.addEventListener('canplay', () => {
+            videoLoadingState.classList.add('hidden');
+        }, { once: true });
+        postVideo.addEventListener('error', () => {
+            videoLoadingState.textContent = 'Video konnte nicht geladen werden';
+            videoLoadingState.classList.remove('hidden');
+        });
+        postVideo.addEventListener('stalled', () => {
+            if (postVideo.readyState < 3) {
+                videoLoadingState.textContent = 'Video lädt noch…';
+                videoLoadingState.classList.remove('hidden');
+            }
+        });
+
+        /* Fallback falls Instagram-Profilbild-Signatur abläuft */
+        const bloomAvatarImg = document.getElementById('bloom-avatar-img');
+        bloomAvatarImg.addEventListener('error', () => {
+            const parent = bloomAvatarImg.parentElement;
+            bloomAvatarImg.remove();
+            const span = document.createElement('span');
+            span.className = 'mini-avatar-fallback';
+            span.textContent = '🌸';
+            parent.appendChild(span);
+        }, { once: true });
+
+        /* Avatare & Verifiziert-Badge mounten */
         const alexTpl = document.getElementById('tpl-alex-avatar');
         const verifiedTpl = document.getElementById('tpl-verified-badge');
 
@@ -764,25 +1069,140 @@
             el.replaceChildren(createVerifiedSvg());
         });
 
+        /* Story-Steuerung */
         const openStoryBtn = document.getElementById('open-story-btn');
         const closeStoryBtn = document.getElementById('close-story-btn');
+        const storyFullscreenBtn = document.getElementById('story-fullscreen-btn');
         const replayStoryBtn = document.getElementById('replay-story-btn');
         const storyModal = document.getElementById('story-modal');
         const storyProgress = document.getElementById('story-progress-fill');
         const storyRing = document.getElementById('story-ring');
         const unlockedPost = document.getElementById('unlocked-post');
+        const unlockedPost2 = document.getElementById('unlocked-post-2');
         const feedView = document.getElementById('feed-view');
         const audio = document.getElementById('bg-audio');
+
+        const CHUNK_BACKEND_URL = (() => {
+            const configuredUrl = window.MICHELLE_CHUNK_BACKEND_URL ||
+                document.querySelector('meta[name="michelle-chunk-backend"]')?.content?.trim() ||
+                '';
+            if (configuredUrl) return configuredUrl.replace(/\/$/, '');
+            return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+                ? 'http://127.0.0.1:8787'
+                : window.location.origin;
+        })();
+
+        loadAsEphemeralBlob(postVideo, `${CHUNK_BACKEND_URL}/stream/video`);
+        audio.src = `${CHUNK_BACKEND_URL}/stream/audio?quality=128k`;
+
+        let audioBlobUrl = null;
+        let chunkAbortController = null;
+        let preferredQuality = '128k';
+        let audioStreamStarted = false;
+
+        async function streamAdaptiveAudio() {
+            if (audioStreamStarted) return;
+            audioStreamStarted = true;
+            chunkAbortController?.abort();
+            chunkAbortController = new AbortController();
+
+            try {
+                const manifestRes = await fetch(`${CHUNK_BACKEND_URL}/stream/audio/manifest`, {
+                    signal: chunkAbortController.signal,
+                });
+                if (!manifestRes.ok) throw new Error('Manifest konnte nicht geladen werden');
+                const manifest = await manifestRes.json();
+                const qualities = manifest.qualities || [];
+                const chunks = [];
+                const CHUNK_SIZE = 64 * 1024;
+                let quality = preferredQuality;
+                let offset = 0;
+                let totalSize = 0;
+                let downloadBytes = 0;
+                let downloadStart = performance.now();
+
+                const probeRes = await fetch(`${CHUNK_BACKEND_URL}/stream/audio?quality=${quality}&start=0&end=0`, {
+                    signal: chunkAbortController.signal,
+                });
+                if (!probeRes.ok) throw new Error('Audio konnte nicht geladen werden');
+                await probeRes.arrayBuffer();
+
+                const probeRange = probeRes.headers.get('Content-Range');
+                const probeLength = probeRes.headers.get('Content-Length');
+                if (probeRange) {
+                    const match = probeRange.match(/\/(\d+)$/);
+                    if (match) totalSize = Number(match[1]);
+                } else if (probeLength) {
+                    totalSize = 1;
+                }
+
+                while (offset < totalSize) {
+                    const start = offset;
+                    const end = Math.min(offset + CHUNK_SIZE - 1, totalSize - 1);
+                    const chunkStart = performance.now();
+                    const res = await fetch(`${CHUNK_BACKEND_URL}/stream/audio?quality=${quality}&start=${start}&end=${end}`, {
+                        signal: chunkAbortController.signal,
+                    });
+                    if (!res.ok) throw new Error('Chunk-Download fehlgeschlagen');
+                    const chunk = await res.arrayBuffer();
+                    chunks.push(chunk);
+                    const chunkDuration = (performance.now() - chunkStart) / 1000;
+                    downloadBytes += chunk.byteLength;
+                    offset += chunk.byteLength;
+
+                    const elapsed = (performance.now() - downloadStart) / 1000;
+                    const throughputMbps = downloadBytes * 8 / elapsed / 1_000_000;
+
+                    if (throughputMbps < 0.6) preferredQuality = '64k';
+                    else if (throughputMbps > 1.2) preferredQuality = '128k';
+
+                    if (preferredQuality !== quality) {
+                        quality = preferredQuality;
+                        const qualityProbe = await fetch(`${CHUNK_BACKEND_URL}/stream/audio?quality=${quality}&start=0&end=0`, {
+                            signal: chunkAbortController.signal,
+                        });
+                        const range = qualityProbe.headers.get('Content-Range');
+                        const match = range?.match(/\/(\d+)$/);
+                        if (match) totalSize = Number(match[1]);
+                        offset = 0;
+                        chunks.length = 0;
+                        downloadBytes = 0;
+                        downloadStart = performance.now();
+                    }
+                }
+
+                const blob = new Blob(chunks.map((part) => new Uint8Array(part)), { type: 'audio/mpeg' });
+                if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
+                audioBlobUrl = URL.createObjectURL(blob);
+                const savedTime = audio.currentTime;
+                const wasPlaying = !audio.paused;
+                audio.src = audioBlobUrl;
+                audio.addEventListener('loadedmetadata', () => {
+                    if (Number.isFinite(savedTime) && savedTime < audio.duration) {
+                        audio.currentTime = savedTime;
+                    }
+                    if (wasPlaying) audio.play().catch(() => {});
+                }, { once: true });
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.error('Adaptive Chunk Streaming fehlgeschlagen:', error);
+                }
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            chunkAbortController?.abort();
+            if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
+        });
 
         let storyTimer = null;
         const STORY_DURATION_MS = 8000;
 
         async function startStoryAudio() {
             try {
-                if (audio.paused) {
-                    audio.volume = 0.5;
-                    await audio.play();
-                }
+                audio.volume = 0.5;
+                await audio.play();
+                void streamAdaptiveAudio();
             } catch (_) {}
         }
 
@@ -792,6 +1212,7 @@
             storyModal.classList.remove('open');
             storyRing.classList.add('seen');
             unlockedPost.classList.add('active');
+            unlockedPost2.classList.add('active');
             feedView.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -811,7 +1232,70 @@
         openStoryBtn.addEventListener('click', startStory);
         replayStoryBtn.addEventListener('click', startStory);
         closeStoryBtn.addEventListener('click', finishStoryAndShowPost);
+        storyFullscreenBtn.addEventListener('click', async () => {
+            try {
+                if (!document.fullscreenElement) {
+                    await storyModal.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (_) {}
+        });
 
+        /* Video-Steuerung für den zweiten Post */
+        const videoShield = document.getElementById('video-shield');
+        const videoPlayBtn = document.getElementById('video-play-btn');
+        const videoMuteBtn = document.getElementById('video-mute-btn');
+        const videoFullscreenBtn = document.getElementById('video-fullscreen-btn');
+        const videoPlayIcon = document.getElementById('video-play-icon');
+        const videoMuteIcon = document.getElementById('video-mute-icon');
+
+        const PLAY_ICON = '<path d="M8 5v14l11-7z"/>';
+        const PAUSE_ICON = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+        const MUTED_ICON = '<path d="M4 9v6h4l5 5V4L8 9H4zm11.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zm2.5-7.07l-1.41 1.41 2.66 2.66-1.25 1.25 1.41 1.41 1.25-1.25 2.66 2.66-1.41 1.41 1.41 1.41-1.41 1.41-2.66-2.66-1.25 1.25-1.41-1.41 1.25-1.25-2.66-2.66 1.41-1.41 2.66 2.66 1.25-1.25-1.41-1.41z"/>';
+        const SOUND_ICON = '<path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+
+        async function toggleVideoPlayback() {
+            if (postVideo.paused) {
+                try {
+                    audio.pause();
+                    await postVideo.play();
+                } catch (_) {}
+            } else {
+                postVideo.pause();
+            }
+        }
+
+        videoShield.addEventListener('click', toggleVideoPlayback);
+        videoPlayBtn.addEventListener('click', toggleVideoPlayback);
+
+        postVideo.addEventListener('play', () => {
+            audio.pause();
+            videoPlayIcon.innerHTML = PAUSE_ICON;
+            videoPlayBtn.setAttribute('aria-label', 'Video pausieren');
+        });
+        postVideo.addEventListener('pause', () => {
+            videoPlayIcon.innerHTML = PLAY_ICON;
+            videoPlayBtn.setAttribute('aria-label', 'Video abspielen');
+        });
+
+        videoMuteBtn.addEventListener('click', () => {
+            postVideo.muted = !postVideo.muted;
+            videoMuteIcon.innerHTML = postVideo.muted ? MUTED_ICON : SOUND_ICON;
+            videoMuteBtn.setAttribute('aria-label', postVideo.muted ? 'Ton einschalten' : 'Ton ausschalten');
+        });
+
+        videoFullscreenBtn.addEventListener('click', async () => {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.querySelector('.video-post-wrap').requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (_) {}
+        });
+
+        /* Like-Buttons */
         const postLikeBtn = document.getElementById('post-like-btn');
         const likeCount = document.getElementById('like-count');
         let likes = 1;
@@ -822,6 +1306,17 @@
             likeCount.textContent = String(likes);
         });
 
+        const postLikeBtn2 = document.getElementById('post-like-btn-2');
+        const likeCount2 = document.getElementById('like-count-2');
+        let likes2 = 1;
+
+        postLikeBtn2.addEventListener('click', () => {
+            const isLiked = postLikeBtn2.classList.toggle('liked');
+            likes2 += isLiked ? 1 : -1;
+            likeCount2.textContent = String(likes2);
+        });
+
+        /* Kommentare */
         const postComments = document.getElementById('post-comments');
         const postCommentForm = document.getElementById('post-comment-form');
         const postCommentInput = document.getElementById('post-comment-input');
@@ -845,6 +1340,8 @@
                 link.appendChild(createAlexSvg());
             } else {
                 const img = document.createElement('img');
+                img.className = 'protected-media';
+                img.draggable = false;
                 img.src = MICHELLE_AVATAR;
                 img.alt = author;
                 img.addEventListener('error', () => {
