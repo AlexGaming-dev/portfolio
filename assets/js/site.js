@@ -49,6 +49,7 @@
       home: "Startseite",
       about: "Über mich",
       channels: "Kanäle",
+      projects: "Projekte",
       contact: "Kontakt",
       privacy: "Datenschutz",
       imprint: "Impressum",
@@ -59,7 +60,7 @@
       accessibilityLabel: "Barrierefreiheit umschalten",
       accessibility: "Barrierefrei",
       footer: "© 2026 alexgamingdev. Alle Rechte vorbehalten. alexgamingdev™ und das stilisierte Monogramm-Logo mit dem geschwungenen Band sind geistiges Eigentum von Alexander Dennhoven.",
-      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite", redeem: "Startseite", profile: "Startseite", authaction: "Startseite", notfound: "Startseite"},
+      footerLinks: {home: "Über mich", about: "Kanäle", channels: "Kontakt", projects: "Projekte", project: "Projekte", contact: "Startseite", privacy: "Startseite", imprint: "Startseite", docs: "Startseite", redeem: "Startseite", profile: "Startseite", authaction: "Startseite", notfound: "Startseite"},
       footerDocs: "Dokumentation",
       contactVerification: {
         prompt: "Bestätige kurz, dass du ein Mensch bist, um die Kontaktdaten lesbar anzuzeigen.",
@@ -81,9 +82,14 @@
           keywords: "Alexander Dennhoven, alexgamingdev, Über mich, Softwareentwickler, Softwarearchitektur, Content Creator, Softwareentwicklung"
         },
         channels: {
-          title: "Profile | Alexander Dennhoven | alexgamingdev",
-          description: "Alle offiziellen Profile von Alexander Dennhoven: GitHub, YouTube, LinkedIn, BlueSky, Instagram, Twitch und weitere soziale und technische Kanäle.",
-          keywords: "alexgamingdev, Alexander Dennhoven, GitHub, YouTube, LinkedIn, BlueSky, Instagram, Twitch, TikTok, Entwicklerprofil"
+          title: "Entwicklerprofile | Alexander Dennhoven | alexgamingdev",
+          description: "Entdecke die Entwicklerprofile von Alexander Dennhoven (alexgamingdev): GitHub, NuGet- und npm-Pakete, YouTube, LinkedIn und soziale Netzwerke.",
+          keywords: "alexgamingdev, Alexander Dennhoven, Entwicklerprofile, NuGet-Pakete, npm-Pakete, GitHub, YouTube, LinkedIn, Social Media"
+        },
+        projects: {
+          title: "Projekte | Alexander Dennhoven | alexgamingdev",
+          description: "Entdecke die Software-, Web- und Open-Source-Projekte von Alexander Dennhoven (alexgamingdev), inklusive aktiver und archivierter Projekte.",
+          keywords: "Alexander Dennhoven, alexgamingdev, Projekte, Software, Webentwicklung, Open Source, Portfolio"
         },
         contact: {
           title: "Kontakt | Alexander Dennhoven | alexgamingdev",
@@ -214,6 +220,7 @@
           ["Fediverse", "mstdn.social/@alexgamingdev", "Mastodon (mstdn.social)"],
           ["Profil", "pinterest.com/alexgamingdev"],
           ["Pakete", "npmjs.com/~alexgamingdev"],
+          ["NuGet-Pakete und .NET-Bibliotheken", "nuget.org/profiles/alexgamingdev"],
           ["Alle Links auf einen Blick", "linktr.ee/alexgamingdev"],
           ["Eintrag", "Q138410440"],
           ["Personen-Suchergebnis", "Google"]
@@ -275,6 +282,7 @@
       home: "Home",
       about: "About",
       channels: "Channels",
+      projects: "Projects",
       contact: "Contact",
       privacy: "Privacy",
       imprint: "Imprint",
@@ -285,7 +293,7 @@
       accessibilityLabel: "Toggle accessibility mode",
       accessibility: "Accessibility",
       footer: "© 2026 alexgamingdev. All rights reserved. alexgamingdev™ and the stylized monogram logo with the curved ribbon are the intellectual property of Alexander Dennhoven.",
-      footerLinks: {home: "About", about: "Channels", channels: "Contact", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home", redeem: "Home", profile: "Home", authaction: "Home", notfound: "Home"},
+      footerLinks: {home: "About", about: "Channels", channels: "Contact", projects: "Projects", project: "Projects", contact: "Home", privacy: "Home", imprint: "Home", docs: "Home", redeem: "Home", profile: "Home", authaction: "Home", notfound: "Home"},
       footerDocs: "Documentation",
       contactVerification: {
         prompt: "Complete a quick human check to view readable contact details.",
@@ -307,9 +315,14 @@
           keywords: "Alexander Dennhoven, alexgamingdev, about, software developer, software architecture, content creator, software engineering"
         },
         channels: {
-          title: "Profiles | Alexander Dennhoven | alexgamingdev",
-          description: "Official profiles of Alexander Dennhoven: GitHub, YouTube, LinkedIn, BlueSky, Instagram, Twitch and other social and developer channels.",
-          keywords: "alexgamingdev, Alexander Dennhoven, GitHub, YouTube, LinkedIn, BlueSky, Instagram, Twitch, TikTok, developer profile"
+          title: "Developer Profiles | Alexander Dennhoven | alexgamingdev",
+          description: "Explore Alexander Dennhoven’s (alexgamingdev) developer profiles, including GitHub, NuGet and npm packages, YouTube, LinkedIn and social channels.",
+          keywords: "alexgamingdev, Alexander Dennhoven, developer profiles, NuGet packages, npm packages, GitHub, YouTube, LinkedIn, social media"
+        },
+        projects: {
+          title: "Projects | Alexander Dennhoven | alexgamingdev",
+          description: "Explore the software, web and open-source projects by Alexander Dennhoven (alexgamingdev), including active and archived work.",
+          keywords: "Alexander Dennhoven, alexgamingdev, projects, software, web development, open source, portfolio"
         },
         contact: {
           title: "Contact | Alexander Dennhoven | alexgamingdev",
@@ -440,6 +453,7 @@
           ["Fediverse", "mstdn.social/@alexgamingdev", "Mastodon (mstdn.social)"],
           ["Profile", "pinterest.com/alexgamingdev"],
           ["Packages", "npmjs.com/~alexgamingdev"],
+          ["NuGet packages and .NET libraries", "nuget.org/profiles/alexgamingdev"],
           ["All my links in one place", "linktr.ee/alexgamingdev"],
           ["Entry", "Q138410440"],
           ["Knowledge Panel", "Google"]
@@ -723,6 +737,14 @@
     navLinks[0].textContent = copy.about;
     navLinks[1].textContent = copy.channels;
     const contactLink = nav.querySelector(".nav-cta");
+    let projectsLink = nav.querySelector(".nav-projects");
+    if (!projectsLink) {
+      projectsLink = document.createElement("a");
+      projectsLink.className = "nav-projects";
+      projectsLink.href = new URL("/projects/", window.location.origin).href;
+      nav.insertBefore(projectsLink, contactLink);
+    }
+    projectsLink.textContent = copy.projects;
     contactLink.innerHTML = `${copy.contact} ${iconSvg("arrow-up-right")}`;
     document.querySelector(".brand").setAttribute("aria-label", `alexgamingdev – ${copy.home}`);
     document.querySelector(".language-switch").setAttribute("aria-label", copy.languageLabel);
@@ -779,6 +801,8 @@
       setText(`.channel-card:nth-child(${index + 1}) div > p:last-child`, copy.socialDescriptions[index]);
     });
     setText(".channels-section .inline-link", copy.allProfiles, true);
+    setText("#projects-title", language === "en" ? "Projects built<br><span>with curiosity.</span>" : "Projekte, die<br><span>Neugier wecken.</span>", true);
+    setText('section[aria-labelledby="projects-title"] .eyebrow', language === "en" ? "SELECTED WORK" : "AUSGEWÄHLTE PROJEKTE");
     setText(".contact-content .eyebrow", copy.contactEyebrow);
     setText(".contact-content h2", copy.contactTitle, true);
     setText(".contact-content > p:not(.eyebrow)", copy.contactIntro);
@@ -888,7 +912,12 @@
   function applyLanguage() {
     const copy = translations[language];
     applyCommonLanguage(copy);
-    const pageCopy = copy.pages[page];
+    const projectPageCopy = page === "project" ? {
+      title: document.body.dataset[`title${language === "en" ? "En" : "De"}`],
+      description: document.body.dataset[`description${language === "en" ? "En" : "De"}`],
+      keywords: document.body.dataset[`keywords${language === "en" ? "En" : "De"}`]
+    } : null;
+    const pageCopy = projectPageCopy || copy.pages[page];
     document.title = pageCopy.title;
     document.querySelector('meta[name="description"]').content = pageCopy.description;
     document.querySelector('meta[name="keywords"]').content = pageCopy.keywords;
@@ -923,11 +952,12 @@
           return;
         }
         const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"]];
-        if (types.some(type => ["WebPage", "ProfilePage", "AboutPage", "ContactPage"].includes(type))) {
+        if (types.some(type => ["WebPage", "ProfilePage", "AboutPage", "ContactPage", "CollectionPage"].includes(type))) {
           item.name = pageCopy.title;
           item.description = pageCopy.description;
           item.url = pageUrl;
         }
+        if (types.includes("CreativeWork") && page === "project") item.description = pageCopy.description;
         if (types.includes("Person")) {
           item.jobTitle = language === "en" ? "Software Developer and Content Creator" : "Softwareentwickler und Content Creator";
           item.description = copy.pages.home.description;
@@ -945,6 +975,77 @@
     if (page === "contact") applyContactLanguage(copy.contactContent);
     if (page === "privacy") applyPrivacyLanguage(copy.privacyContent);
     if (page === "imprint") applyImprintLanguage(copy.imprintContent);
+    document.querySelectorAll("[data-project-language]").forEach(element => {
+      element.hidden = element.dataset.projectLanguage !== language;
+    });
+    if (page === "project") {
+      document.querySelectorAll(".content-panel h2").forEach(heading => {
+        heading.textContent = language === "de" ? "Projektübersicht" : "Project overview";
+      });
+      document.querySelectorAll(".content-panel p > strong").forEach(label => {
+        if (label.textContent !== "Status:") return;
+        const paragraph = label.parentElement;
+        const match = paragraph.textContent.match(/^Status:\s*(Active|Archived|Aktiv|Archiviert)(.*)$/);
+        if (match) {
+          const englishState = label.dataset.englishState ||
+            (match[1] === "Aktiv" ? "Active" : match[1] === "Archiviert" ? "Archived" : match[1]);
+          label.dataset.englishState = englishState;
+          paragraph.classList.add("project-status");
+          paragraph.dataset.projectStatus = englishState.toLowerCase();
+          const state = language === "de"
+            ? (englishState === "Archived" ? "Archiviert" : "Aktiv")
+            : englishState;
+          const icon = englishState === "Archived"
+            ? '<svg class="ui-icon project-status-icon" aria-hidden="true"><use href="../../assets/icons.svg#archive"></use></svg> '
+            : "";
+          paragraph.innerHTML = `<strong>Status:</strong> ${icon}${state}${match[2]}`;
+        }
+      });
+      const linkLabels = new Map([
+        ["Source code on GitHub", "Quellcode auf GitHub"],
+        ["Source repository on GitHub", "Quell-Repository auf GitHub"],
+        ["Browse the asset repository", "Asset-Repository ansehen"],
+        ["Visit glizzybot.app", "glizzybot.app öffnen"],
+        ["Archived demo", "Archivierte Demo"],
+        ["Project site", "Projektseite"],
+        ["Hosted project", "Gehostetes Projekt"],
+        ["Published data site", "Veröffentlichte Datenseite"],
+        ["Firefox Add-ons", "Firefox-Add-ons"],
+        ["Hosted demo", "Gehostete Demo"],
+        ["CDN domain", "CDN-Domain"],
+        ["View repository on GitHub", "Repository auf GitHub ansehen"]
+      ]);
+      document.querySelectorAll(".content-panel a.inline-link").forEach(link => {
+        if (!link.firstChild || link.firstChild.nodeType !== Node.TEXT_NODE) return;
+        const englishLabel = link.dataset.englishLabel || link.firstChild.nodeValue.trim();
+        link.dataset.englishLabel = englishLabel;
+        const label = language === "de" ? (linkLabels.get(englishLabel) || englishLabel) : englishLabel;
+        link.firstChild.nodeValue = `${label} `;
+      });
+    }
+    if (page === "projects") {
+      document.querySelector(".profile-grid").setAttribute("aria-label", language === "en" ? "Projects by Alexander Dennhoven" : "Projekte von Alexander Dennhoven");
+      document.querySelectorAll(".project-status").forEach(status => {
+        if (status.dataset.projectStatus === "archived") {
+          const label = language === "de" ? "Archiviertes Projekt" : "Archived project";
+          status.setAttribute("aria-label", label);
+          status.title = label;
+          return;
+        }
+        const match = status.textContent.trim().match(/^(Active|Archived|Aktiv|Archiviert)(.*)$/);
+        if (!match) return;
+        const englishState = status.dataset.englishState ||
+          (match[1] === "Aktiv" ? "Active" : match[1] === "Archiviert" ? "Archived" : match[1]);
+        status.dataset.englishState = englishState;
+        const state = language === "de"
+          ? (englishState === "Archived" ? "Archiviert" : "Aktiv")
+          : englishState;
+        const icon = englishState === "Archived"
+          ? '<svg class="ui-icon project-status-icon" aria-hidden="true"><use href="../assets/icons.svg#archive"></use></svg> '
+          : "";
+        status.innerHTML = `${icon}${state}${match[2]}`;
+      });
+    }
     if (page === "notfound") {
       setText("[data-notfound-text]", language === "en" ? "The page you are looking for does not exist or has moved." : "Die gesuchte Seite gibt es nicht oder sie wurde verschoben.");
       setText("[data-notfound-home]", language === "en" ? "Back to home" : "Zur Startseite");

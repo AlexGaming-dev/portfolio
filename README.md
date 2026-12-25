@@ -5,7 +5,8 @@ A bilingual (German and American English) portfolio website for Alexander Dennho
 ## Features
 
 - German and English page content with language selection
-- Separate Home, About, Channels, Contact, Privacy, Imprint, and bilingual Documentation pages
+- Separate Home, About, Channels, Projects, Contact, Privacy, Imprint, and bilingual Documentation pages
+- A project directory with individual pages, canonical metadata, and JSON-LD for each public non-fork repository
 - Responsive layout, reduced-motion support, accessibility mode, and keyboard focus styles
 - SEO metadata, structured data, sitemap, robots file, web app manifest, and favicon
 - A bilingual guide to the site, its settings, accessibility, privacy, and Easter egg
@@ -46,6 +47,7 @@ In the Cloudflare dashboard, add the printed `KV_KEY` to the `PROFILE_ACCESS` na
 | Home | [`index.html`](./index.html) |
 | About | [`about/index.html`](./about/index.html) |
 | Channels | [`channels/index.html`](./channels/index.html) |
+| Projects | [`projects/index.html`](./projects/index.html) |
 | Contact | [`contact/index.html`](./contact/index.html) |
 | Privacy | [`privacy/index.html`](./privacy/index.html) |
 | Imprint | [`imprint/index.html`](./imprint/index.html) |
@@ -136,6 +138,10 @@ The canonical primary domain is `https://alexgaming.is-a.dev/`; the provisional 
 │   └── index.html
 ├── privacy/
 │   └── index.html
+├── projects/
+│   ├── index.html
+│   └── <project-slug>/
+│       └── index.html
 ├── redeem/
 │   └── index.html
 ├── profile/
